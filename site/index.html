@@ -358,6 +358,7 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-variant-num
 .grid th.sortable{cursor:pointer;user-select:none}
 .grid th.sortable:hover,.grid th.sortable.on{color:var(--ink)}
 .grid th.sortable.on{box-shadow:inset 0 -2px 0 var(--leaf)}
+.mysale{margin-top:6px;display:inline-block;background:var(--sun,#ffd23f);color:#1a1a1a;border-radius:8px;padding:3px 9px;font-size:13.5px;font-weight:600}
 .fixck{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .fixck input{width:20px;height:20px;accent-color:var(--leaf);cursor:pointer}
 .kpi.on{border-color:var(--leaf);box-shadow:0 0 0 2px var(--leaf)}
@@ -1726,15 +1727,26 @@ $("alSheet").onchange = async () => {
 };
 
 // ----- item page: every store is filled from today's collected price list, so nothing has to be refreshed by hand -----
-let listPrices = {}, listTimes = {};
+let listPrices = {}, listTimes = {}, itemState = null;
 async function loadListPrices() {
-  listPrices = {}; if (!/^\d{6,14}$/.test(product?.barcode || "")) return; const pid = product.id;
-  const [lk, sy] = await Promise.all([sb.rpc("pc_item_lookup", { p_area: areaId, p_code: product.barcode }), sb.from("pc_sync").select("store_id,last_done").in("store_id", areaStores().map((s) => s.id))]);
+  listPrices = {}; itemState = null; if (!/^\d{6,14}$/.test(product?.barcode || "")) return; const pid = product.id;
+  const [lk, sy, stt] = await Promise.all([sb.rpc("pc_item_lookup", { p_area: areaId, p_code: product.barcode }), sb.from("pc_sync").select("store_id,last_done").in("store_id", areaStores().map((s) => s.id)), sb.rpc("pc_item_state", { p_area: areaId, p_code: product.barcode })]);
   if (product?.id !== pid) return;
+  itemState = stt.data || null;
   listTimes = Object.fromEntries((sy.data || []).filter((y) => y.last_done).map((y) => [y.store_id, y.last_done]));
   for (const x of Array.isArray(lk.data) ? lk.data : []) listPrices[x.s] = x;
+  // fill in the item's name, size and picture from the store lists so nothing has to be typed
+  const src = myListRow() || Object.values(listPrices).find((x) => x.k === "barcode");
+  if (src) {
+    const fill = {};
+    if (!product.name && src.n) fill.name = String(src.n).slice(0, 300);
+    if (!product.size && src.z) fill.size = String(src.z).slice(0, 80);
+    if (!product.image_url && safeUrl(src.i)) fill.image_url = safeUrl(src.i);
+    if (Object.keys(fill).length) { Object.assign(product, fill); sb.from("pc_products").update(fill).eq("id", pid).then(() => {}); }
+  }
   applyListPrices();
 }
+const myListRow = () => { const m = areaStores().find((s) => s.is_mine); return m ? listPrices[m.id] || null : null; };
 const gramsOf = (t) => { const m = String(t || "").toLowerCase().match(/(\d+(?:\.\d+)?)\s*(fl\.?\s?oz|oz|ounces?|lbs?|pounds?|kg|grams?|g|ml|l)\b/); if (!m) return null; const u = m[2].replace(/[\s.]/g, ""); const f = { floz: 28.35, oz: 28.35, ounce: 28.35, ounces: 28.35, lb: 453.6, lbs: 453.6, pound: 453.6, pounds: 453.6, kg: 1000, l: 1000 }[u] || 1; return +m[1] * f; };
 function applyListPrices() {
   for (const s of onStores()) {
@@ -2055,6 +2067,7 @@ async function autoCheck() {
   try { await loadListPrices(); } catch {}
   if (!product || product.id !== pid) return;
   renderProduct();
+  if (itemState === "ignored") return; // ignored items are never searched again
   const todo = onStores().filter((s) => !prices[s.id] || !prices[s.id].last_attempt_at);
   if (todo.length) checkStores(todo);
 }
@@ -2123,7 +2136,9 @@ function spark(storeId, w = 72, h = 22) {
 
 function renderProduct() {
   if (!product) return;
-  const L = lowest(), mine = product.my_price != null ? +product.my_price : null;
+  const ml = myListRow(), mlReg = ml ? +(ml.r ?? ml.p) : null, mlSale = ml && ml.r != null && +ml.p < +ml.r ? +ml.p : null;
+  const own = product.my_price != null, shelf = own ? +product.my_price : mlReg;
+  const L = lowest(), mine = own ? shelf : mlSale ?? shelf;
   let verdict = "";
   if (mine != null && L) {
     const d = +(mine - L.min).toFixed(2);
@@ -2142,11 +2157,15 @@ function renderProduct() {
         <button class="star ${listIds.has(product.id) ? "on" : ""}" id="listBtn">${listIds.has(product.id) ? "✓ On my list" : "+ My list"}</button>
         <button class="star ${alerts[product.id]?.active ? "on" : ""}" id="alertBtn">${alerts[product.id]?.active ? "🔔 Alert on" : "🔔 Alert me"}</button>
         <button class="btn sm q" id="editProd">Edit item</button>
+        <button class="btn sm q" id="ignProd" title="${itemState === "ignored" ? "Put this item back in the comparison" : "Leave this item out of Who's cheaper and To fix, and stop searching for it"}">${itemState === "ignored" ? "Ignored · undo" : "Ignore"}</button>
+        <button class="btn sm q admin-only" id="delProd" style="color:var(--red)">Delete</button>
       </div>
     </div>
     <div class="mine">
       <label for="myPrice">Your selling price</label>
-      <div class="in"><span>$</span><input id="myPrice" type="number" step="0.01" min="0" inputmode="decimal" value="${mine != null ? mine.toFixed(2) : ""}" placeholder="0.00"></div>
+      <div class="in"><span>$</span><input id="myPrice" type="number" step="0.01" min="0" inputmode="decimal" value="${shelf != null ? shelf.toFixed(2) : ""}" placeholder="0.00"></div>
+      ${!own && mlReg != null ? `<div class="small" style="opacity:.8">From your website's price list</div>` : ""}
+      ${!own && mlSale != null ? `<div class="mysale">Your special price <b>${money(mlSale)}</b></div>` : ""}
       <div class="verdict">${verdict}</div>
       ${L ? `<button class="btn sm" id="matchLow">Match lowest, ${money(L.min)}</button>` : ""}
     </div>`;
@@ -2173,6 +2192,13 @@ function renderProduct() {
   $("shareBtn").onclick = share;
   if (!typing) {
   $("editProd").onclick = openProdEdit;
+  $("ignProd").onclick = toggleIgnoreProd;
+  $("delProd").onclick = async () => {
+    if (!twoTap($("delProd"), "Tap again to delete")) return;
+    const { error } = await sb.from("pc_products").delete().eq("id", product.id);
+    if (error) return toast(error.message);
+    toast("Item deleted"); goHome();
+  };
   $("watchBtn").onclick = toggleWatch;
   $("listBtn").onclick = toggleList;
   $("alertBtn").onclick = openAlert;
@@ -2335,6 +2361,15 @@ $("pinForm").onsubmit = async (e) => {
 $("pClear").onclick = async () => { if (await setPin(null)) { closeM($("pClear")); renderProduct(); toast("Item link removed"); } };
 
 // edit item
+async function toggleIgnoreProd() {
+  const on = itemState !== "ignored", b = $("ignProd"); b.disabled = true;
+  try {
+    const { data, error } = await sb.rpc("pc_ignore_code", { p_area: areaId, p_code: product.barcode, p_on: on }); if (error) throw new Error(error.message);
+    if (!data) { toast("This item isn't on your store's price list, so there is nothing to ignore. Use Delete to remove it."); b.disabled = false; return; }
+    if (on) itemState = "ignored"; else { const r = await sb.rpc("pc_item_state", { p_area: areaId, p_code: product.barcode }); itemState = r.data || null; }
+    renderProduct(); toast(on ? "Ignored. It won't show in Who's cheaper or To fix, and won't be searched again." : "Back in the comparison");
+  } catch (e) { b.disabled = false; toast(e.message); }
+}
 function openProdEdit() { $("eName").value = product.name || ""; $("eBrand").value = product.brand || ""; $("eSize").value = product.size || ""; $("eImg").value = product.image_url || ""; openM("mProd"); }
 $("prodForm").onsubmit = async (e) => {
   e.preventDefault();
