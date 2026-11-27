@@ -298,6 +298,18 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-variant-num
 .grid .it b{font-weight:650;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dotsm{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
 .dsync{margin-bottom:14px;overflow:hidden}
+.h2s{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:21px;margin:22px 0 10px}
+.tools2{display:flex;gap:8px;flex-wrap:wrap}
+.hubgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.hubcard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.hubcard:hover{border-color:var(--leaf)}.hubcard b{display:block;font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:20px;margin-bottom:4px}.hubcard span{color:var(--muted);font-size:14.5px}
+.setc{padding:16px 18px;margin-bottom:14px}.setc h3{margin:0 0 10px;font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:19px}
+.setc .wchk{margin:4px 0}.setc select{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--field);color:var(--ink);font:inherit;font-size:14px}
+.wlist{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.witems{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.witem{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:4px 6px 4px 12px;font-size:13.5px}
+.witem button{border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:13px}
+.saletag{font-size:11.5px;font-weight:700;color:var(--amber)}
 .shophero{background:var(--pine);color:#fff;border-radius:22px;padding:26px 24px 20px;margin-bottom:18px}
 .shophero h1{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:34px;letter-spacing:-.03em;margin:0;line-height:1.05}
 .shophero p{margin:6px 0 14px;opacity:.82}
@@ -484,18 +496,13 @@ body:not(.is-admin) .admin-only{display:none!important}
     </form>
   </div>
   <nav class="nav" aria-label="Sections"><div class="navin" id="nav">
-    <button data-v="shop" class="on">Shop</button>
-    <button data-v="deals">Deals</button>
-    <button data-v="cart">Cart <span class="n hidden" id="cartN"></span></button>
-    <button data-v="changes">Price changes</button>
-    <button data-v="home">Dashboard</button>
+    <button data-v="start" class="on">Home</button>
     <button data-v="daily">Who's cheaper</button>
-    <button data-v="compare">Compare all</button>
-    <button data-v="list">My list <span class="n hidden" id="listN"></span></button>
-    <button data-v="report">Price report</button>
+    <button data-v="specials">My specials</button>
+    <button data-v="changes">Price changes</button>
+    <button data-v="shop">Search items</button>
     <button data-v="bulk">Excel check</button>
-    <button data-v="users" class="admin-only">Users</button>
-    <button data-v="settings" class="admin-only">Areas &amp; stores</button>
+    <button data-v="hub">Settings</button>
   </div></nav>
 </header>
 
@@ -610,15 +617,91 @@ body:not(.is-admin) .admin-only{display:none!important}
     <div class="card" id="userList" style="overflow:hidden"></div>
   </section>
 
+  <!-- HOME -->
+  <section id="startView" class="hidden">
+    <div class="shophero">
+      <h1>Price Checker</h1><p id="startHi"></p>
+      <form id="startForm" class="shopsearch"><input id="startQ" type="search" placeholder="Search an item, or type a barcode" aria-label="Search" autocomplete="off"><button class="btn pri">Search</button></form>
+    </div>
+    <div class="kpis" id="startTiles"></div>
+    <div id="startChanges"></div>
+    <h2 class="h2s">More tools</h2>
+    <div class="tools2">
+      <button class="btn" data-go="cart">Cart <span class="n hidden" id="cartN"></span></button>
+      <button class="btn" data-go="list">My list <span class="n hidden" id="listN"></span></button>
+      <button class="btn" data-go="home">Scan dashboard</button>
+      <button class="btn" data-go="compare">Compare all</button>
+      <button class="btn" data-go="report">Price report</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS HUB -->
+  <section id="hubView" class="hidden">
+    <div class="pagehead"><div><h1>Settings</h1><p>Everything you set up once.</p></div></div>
+    <div class="hubgrid">
+      <button class="hubcard" data-go="alertset"><b>Alerts</b><span>Who gets alerts on WhatsApp, which stores and items to watch, and what counts as a change.</span></button>
+      <button class="hubcard" data-go="daily"><b>Stores and daily update</b><span>Which stores are collected, how often, and which store is yours.</span></button>
+      <button class="hubcard admin-only" data-go="settings"><b>Areas &amp; stores</b><span>Add or edit locations and the store websites in each one.</span></button>
+      <button class="hubcard admin-only" data-go="users"><b>Users</b><span>Add people and choose which locations they can see.</span></button>
+    </div>
+  </section>
+
+  <!-- MY SPECIALS -->
+  <section id="specialsView" class="hidden">
+    <div class="pagehead"><div><h1>My specials</h1><p>This week's specials from your website, and what every other store charges for the same items.</p></div></div>
+    <div class="kpis" id="spKpis"></div>
+    <div class="gridwrap" id="spGrid"></div>
+  </section>
+
+  <!-- ALERT SETTINGS -->
+  <section id="alertsView" class="hidden">
+    <div class="pagehead"><div><h1>Alert settings</h1><p>Choose who gets alerts, what to watch, and when.</p></div><div class="tools"><button class="btn" data-go="changes">See price changes</button></div></div>
+    <div class="card setc"><h3>1. Who gets the alerts</h3>
+      <div id="alRcp"></div>
+      <form id="alRcpForm" class="chopts admin-only"><input id="alRName" placeholder="Name" maxlength="60" aria-label="Name" style="width:150px"><input id="alRPhone" inputmode="numeric" placeholder="WhatsApp number, e.g. 17325551234" aria-label="WhatsApp number" style="width:250px"><button class="btn pri">Add</button></form>
+      <p class="small muted" style="margin:10px 0 0">Alerts are always shown inside the Price Checker. From Price changes, “Send on WhatsApp” opens WhatsApp with the message ready for each person here. Fully automatic WhatsApp messages need a WhatsApp business sender to be connected first.</p>
+    </div>
+    <form id="alForm">
+    <div class="card setc"><h3>2. Which stores to watch</h3><div class="wgrid" id="alStores"></div></div>
+    <div class="card setc"><h3>3. Which items to watch</h3>
+      <label class="wchk"><input type="radio" name="alMode" value="mine"> Every item my store sells</label>
+      <label class="wchk"><input type="radio" name="alMode" value="list"> Only the items on my watch list</label>
+      <label class="wchk"><input type="radio" name="alMode" value="all"> Every item at the watched stores, even ones I don't sell</label>
+      <div class="wlist"><b id="alItemsN"></b>
+        <div class="chopts" style="margin-top:8px"><input id="alFind" type="search" placeholder="Find an item in my store to watch" aria-label="Find an item" style="flex:1;min-width:220px"><select id="alSheet" aria-label="Add from a saved sheet"></select></div>
+        <div id="alFound" class="card" style="margin-top:8px;overflow:hidden"></div>
+        <div id="alItems" class="witems"></div></div>
+    </div>
+    <div class="card setc"><h3>4. What counts as a change</h3>
+      <div class="chopts">
+        <label>Alert me when the price <select id="alDir"><option value="down">goes down</option><option value="up">goes up</option><option value="both">goes down or up</option></select></label>
+        <label><input id="alReg" type="checkbox"> Regular price only (ignore weekly specials)</label>
+        <label>by at least <input id="alMin" type="number" min="0" max="90" style="width:64px"> %</label>
+        <label>and at least $ <input id="alAbs" type="number" min="0" max="1000" step="0.05" style="width:74px"></label>
+        <label><input id="alUnder" type="checkbox"> Only when the store ends up cheaper than me</label>
+      </div>
+    </div>
+    <div class="card setc"><h3>5. When</h3>
+      <div class="chopts">
+        <label class="wchk"><input type="radio" name="alFreq" value="daily"> One summary a day at <select id="alHour"><option value="0">12 am</option><option value="1">1 am</option><option value="2">2 am</option><option value="3">3 am</option><option value="4">4 am</option><option value="5">5 am</option><option value="6">6 am</option><option value="7">7 am</option><option value="8">8 am</option><option value="9">9 am</option><option value="10">10 am</option><option value="11">11 am</option><option value="12">12 pm</option><option value="13">1 pm</option><option value="14">2 pm</option><option value="15">3 pm</option><option value="16">4 pm</option><option value="17">5 pm</option><option value="18">6 pm</option><option value="19">7 pm</option><option value="20">8 pm</option><option value="21">9 pm</option><option value="22">10 pm</option><option value="23">11 pm</option></select></label>
+        <label class="wchk"><input type="radio" name="alFreq" value="each"> As soon as a store's prices update</label>
+        <label><input id="alShab" type="checkbox"> Nothing on Shabbos</label>
+        <label><input id="alInapp" type="checkbox"> Show alerts inside the Price Checker</label>
+      </div>
+    </div>
+    <p><button class="btn pri admin-only" style="font-size:16px;padding:11px 22px">Save alert settings</button></p>
+    </form>
+  </section>
+
   <!-- SHOP -->
   <section id="shopView" class="hidden">
     <div class="shophero">
-      <h1>Find the cheapest store</h1><p id="shopSub"></p>
+      <h1>Search items</h1><p id="shopSub"></p>
       <form id="shopForm" class="shopsearch"><input id="shopQ" type="search" placeholder="Search an item, a brand or a barcode" aria-label="Search items" autocomplete="off"><button class="btn pri">Search</button></form>
       <div class="shopstores" id="shopStores" aria-label="Shop by store"></div>
     </div>
     <div id="shopDeals"></div>
-    <div class="shopbar"><h2 id="shopTitle">All items</h2>
+    <div class="shopbar"><h2 id="shopTitle">All items</h2><button class="btn sm" data-go="cart">Open cart</button>
       <div class="seg" id="shopSort"><button data-s="match" class="on">Best match</button><button data-s="cheap">Cheapest</button><button data-s="deal">Biggest gap</button></div>
       <div class="seg" id="shopMin"><button data-m="1" class="on">Any store</button><button data-m="2">2+ stores</button><button data-m="4">4+ stores</button></div>
     </div>
@@ -649,26 +732,14 @@ body:not(.is-admin) .admin-only{display:none!important}
   <section id="changesView" class="hidden">
     <div class="pagehead">
       <div><h1>Price changes</h1><p>Prices that went up or down at the stores you watch. <span id="chSum"></span></p></div>
-      <div class="tools"><button class="btn pri" id="chWa" disabled>Send on WhatsApp</button><button class="btn" id="chCopy" disabled>Copy</button></div>
+      <div class="tools"><span id="chWaBox"></span><button class="btn" id="chCopy" disabled>Copy</button><button class="btn" data-go="alertset">Alert settings</button></div>
     </div>
     <div class="chbar">
       <div class="seg" id="chDays"><button data-d="1" class="on">Today</button><button data-d="7">7 days</button><button data-d="30">30 days</button></div>
-      <div class="seg" id="chDir"><button data-r="both" class="on">Up and down</button><button data-r="down">Went down</button><button data-r="up">Went up</button></div>
+      <div class="seg" id="chMode"><button data-m="alerts" class="on">Matching my alert settings</button><button data-m="all">Every change</button></div>
       <select id="chStore" aria-label="Store"></select>
     </div>
     <div class="gridwrap" id="chGrid"></div>
-    <details class="card dsync" style="margin-top:16px" open><summary>Alert settings</summary>
-      <form id="chPrefsForm" style="padding:4px 16px 16px">
-        <p class="small muted" style="margin:0 0 8px">Stores to watch</p>
-        <div class="wgrid" id="chWatch"></div>
-        <div class="chopts">
-          <label>Only changes of at least <input id="chMin" type="number" min="0" max="90" value="5" style="width:64px"> %</label>
-          <label><input id="chMine" type="checkbox" checked> Only items my store sells</label>
-          <label>WhatsApp number to send to <input id="chPhone" inputmode="numeric" placeholder="17325551234" style="width:150px"></label>
-          <button class="btn pri admin-only">Save settings</button>
-        </div>
-      </form>
-    </details>
   </section>
 
   <!-- WHO'S CHEAPER -->
@@ -942,8 +1013,8 @@ function barcodeSvg(code) {
   for (let i = 0; i < 13; i++) { const n = +d[i]; for (let k = 0; k < 3; k++) { const w = 1 + ((n + k * 3) % 3); if ((n + k) % 2 === 0) r += `<rect x="${x}" width="${w}" height="26"/>`; x += w + 1; } }
   return `<svg viewBox="0 0 ${x} 26" preserveAspectRatio="none" width="148" height="26" fill="currentColor" aria-hidden="true">${r}</svg>`;
 }
-const NAV = { homeView: "home", compareView: "compare", dailyView: "daily", shopView: "shop", cartView: "cart", changesView: "changes", listView: "list", reportView: "report", setView: "settings", bulkView: "bulk", usersView: "users" };
-const VIEWS = ["homeView", "prodView", "setView", "compareView", "listView", "reportView", "bulkView", "usersView", "dailyView", "shopView", "cartView", "changesView", "noView"];
+const NAV = { homeView: "home", compareView: "compare", dailyView: "daily", shopView: "shop", cartView: "shop", changesView: "changes", startView: "start", specialsView: "specials", hubView: "hub", alertsView: "hub", listView: "list", reportView: "report", setView: "hub", bulkView: "bulk", usersView: "hub" };
+const VIEWS = ["homeView", "prodView", "setView", "compareView", "listView", "reportView", "bulkView", "usersView", "dailyView", "shopView", "cartView", "changesView", "startView", "specialsView", "hubView", "alertsView", "noView"];
 function show(view) {
   for (const v of VIEWS) $(v).classList.toggle("hidden", v !== view);
   document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === NAV[view]));
@@ -953,17 +1024,18 @@ function show(view) {
     const url = location.pathname + location.search + (st.bc ? "#" + st.bc : "");
     try { if (!cur || (cur.v === st.v && cur.bc === st.bc)) window.history.replaceState(st, "", url); else window.history.pushState(st, "", url); } catch {}
   }
-  if (view === "shopView" && typeof shopS !== "undefined" && shopS.sort === "deal") document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === "deals"));
   window.scrollTo(0, 0);
 }
 let navPop = false;
+const GO = { start: () => goStart(), home: () => goHome(), compare: () => goCompare(), daily: () => goDaily(), shop: () => goShop({}), deals: () => goShop({ sort: "deal", min: 3 }), cart: () => goCart(), changes: () => goChanges(), specials: () => goSpecials(),
+  list: () => goList(), report: () => goReport(), settings: () => $("goSettings").onclick(), bulk: () => goBulk(), users: () => goUsers(), hub: () => goHub(), alertset: () => goAlertSet() };
 addEventListener("popstate", async (e) => {
   const st = e.state; if (!st || !st.v || !user) return;
   document.querySelectorAll(".modal:not(.hidden)").forEach((m) => m.classList.add("hidden"));
   navPop = true;
   try {
     if (st.v === "prodView" && st.bc) await openBarcode(st.bc);
-    else await ({ homeView: goHome, compareView: goCompare, listView: goList, reportView: goReport, bulkView: goBulk, usersView: goUsers, dailyView: goDaily, shopView: () => goShop(), cartView: goCart, changesView: goChanges, setView: () => $("goSettings").onclick() }[st.v] || goHome)();
+    else await ({ homeView: goHome, compareView: goCompare, listView: goList, reportView: goReport, bulkView: goBulk, usersView: goUsers, dailyView: goDaily, shopView: () => goShop(), cartView: goCart, changesView: goChanges, startView: goStart, specialsView: goSpecials, hubView: goHub, alertsView: goAlertSet, setView: () => $("goSettings").onclick() }[st.v] || goHome)();
   } catch {} finally { navPop = false; }
 });
 function setHH() { document.documentElement.style.setProperty("--hh", $("hdr").offsetHeight + "px"); }
@@ -1046,7 +1118,7 @@ async function boot() {
   await Promise.all([loadList(), loadAlerts()]);
   loadNotifs(); clearInterval(boot.t); boot.t = setInterval(loadNotifs, 60000);
   const hc = location.hash.match(/^#(\d{6,14})$/);
-  if (hc) openBarcode(hc[1]); else goShop({});
+  if (hc) openBarcode(hc[1]); else goStart();
 }
 addEventListener("hashchange", () => { if (navPop) return; const hc = location.hash.match(/^#(\d{6,14})$/); if (hc && hc[1] !== product?.barcode) openBarcode(hc[1]); });
 async function loadAll(strict) {
@@ -1072,15 +1144,15 @@ $("areaSel").onchange = () => {
 };
 function refreshView() {
   const v = document.querySelector("#nav button.on")?.dataset.v || "home";
-  ({ home: goHome, compare: goCompare, daily: goDaily, shop: () => goShop({}), deals: () => goShop({ sort: "deal", min: 3 }), cart: goCart, changes: goChanges, list: goList, report: goReport, settings: () => $("goSettings").onclick(), bulk: goBulk, users: goUsers })[v]();
+  (GO[v] || goStart)();
 }
 $("nav").onclick = (e) => {
   const b = e.target.closest("[data-v]"); if (!b) return;
-  ({ home: goHome, compare: goCompare, daily: goDaily, shop: () => goShop({}), deals: () => goShop({ sort: "deal", min: 3 }), cart: goCart, changes: goChanges, list: goList, report: goReport, settings: () => $("goSettings").onclick(), bulk: goBulk, users: goUsers })[b.dataset.v]();
+  (GO[b.dataset.v] || goStart)();
 };
 
 // ================= home =================
-$("goHome").onclick = () => goShop({});
+$("goHome").onclick = () => goStart();
 $("goSettings").onclick = () => { if (!isAdmin) return; setAreaId = areaId; renderSettings(); show("setView"); };
 $("homeManage").onclick = $("goSettings").onclick;
 async function goHome() {
@@ -1403,26 +1475,26 @@ $("cartLists").onclick = async (e) => {
 };
 
 // ================= price changes at the stores I watch =================
-let chS = { days: 1, dir: "both", store: null }, chRows = [], chPrefs = { min_pct: 5, direction: "both", mine_only: true, wa_phone: null };
+let chS = { days: 1, mode: "alerts", store: null }, chRows = [], chPrefs = { min_pct: 5, direction: "both", items_mode: "mine", regular_only: true }, chRcp = [];
 async function goChanges() {
   product = null; show("changesView");
-  const { data: p } = await sb.from("pc_alert_prefs").select("*").maybeSingle(); if (p) chPrefs = p;
+  const [p, r] = await Promise.all([sb.from("pc_alert_prefs").select("*").maybeSingle(), sb.from("pc_alert_recipients").select("name,phone,active").eq("active", true).order("created_at")]);
+  if (p.data) chPrefs = p.data; chRcp = r.data || [];
   const here = areaStores().filter((s) => s.enabled && !s.is_mine), watched = here.filter((s) => s.watch);
   $("chStore").innerHTML = `<option value="">All watched stores (${watched.length})</option>` + here.map((s) => `<option value="${esc(s.id)}" ${chS.store === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("");
-  $("chMine").checked = !!chPrefs.mine_only; $("chMin").value = chPrefs.min_pct;
   document.querySelectorAll("#chDays button").forEach((b) => b.classList.toggle("on", +b.dataset.d === chS.days));
-  document.querySelectorAll("#chDir button").forEach((b) => b.classList.toggle("on", b.dataset.r === chS.dir));
-  $("chWatch").innerHTML = here.map((s) => `<label class="wchk"><input type="checkbox" data-w="${esc(s.id)}" ${s.watch ? "checked" : ""} ${isAdmin ? "" : "disabled"}>${stDot(s.id)}${esc(s.name)}</label>`).join("") || `<span class="muted">No other stores in this location.</span>`;
-  $("chPhone").value = chPrefs.wa_phone || "";
+  document.querySelectorAll("#chMode button").forEach((b) => b.classList.toggle("on", b.dataset.m === chS.mode));
   await loadChanges();
 }
 async function loadChanges() {
   $("chGrid").innerHTML = `<div class="dnote">Loading…</div>`;
-  const { data, error } = await sb.rpc("pc_changes_list", { p_area: areaId, p_days: chS.days, p_dir: chS.dir, p_mine: $("chMine").checked, p_store: chS.store || null, p_min: Math.max(0, +$("chMin").value || 0), p_limit: 300 });
+  const { data, error } = chS.mode === "alerts"
+    ? await sb.rpc("pc_alert_feed", { p_area: areaId, p_days: chS.days, p_store: chS.store || null, p_limit: 300 })
+    : await sb.rpc("pc_changes_list", { p_area: areaId, p_days: chS.days, p_dir: "both", p_mine: false, p_store: chS.store || null, p_min: 0, p_limit: 300 });
   if (error) { $("chGrid").innerHTML = `<div class="dnote">${esc(error.message)}</div>`; return; }
   chRows = data || [];
   const down = chRows.filter((r) => +r.pct < 0).length;
-  $("chSum").textContent = chRows.length ? `${chRows.length} price changes: ${down} went down, ${chRows.length - down} went up.` : "";
+  $("chSum").textContent = chRows.length ? `${chRows.length} changes: ${down} went down, ${chRows.length - down} went up.` : "";
   const anyWatch = areaStores().some((s) => s.watch);
   $("chGrid").innerHTML = chRows.length ? `<table class="grid"><thead><tr><th>Item</th><th>Store</th><th>Was</th><th>Now</th><th>Change</th><th>Your price</th><th>When</th></tr></thead><tbody>${chRows.map((r) => {
     const dn = +r.pct < 0, mine = r.my_price != null ? +r.my_price : null;
@@ -1430,36 +1502,159 @@ async function loadChanges() {
       <td style="text-align:left">${stDot(r.store_id)}${stName(r.store_id)}</td><td class="you">${money(r.old_price)}</td><td><b>${money(r.new_price)}</b></td>
       <td class="${dn ? "lo" : "hi"}">${dn ? "▼" : "▲"} ${Math.abs(+r.pct).toFixed(0)}%<div class="small muted">${dn ? "-" : "+"}${money(Math.abs(+r.new_price - +r.old_price))}</div></td>
       <td>${mine == null ? "—" : `${money(mine)}${mine > +r.new_price ? `<div class="small hi">they're ${money(mine - +r.new_price)} under you</div>` : mine < +r.new_price ? `<div class="small lo">you're ${money(+r.new_price - mine)} under</div>` : `<div class="small muted">same</div>`}`}</td>
-      <td class="small muted">${ago(r.changed_at)}</td></tr>`; }).join("")}</tbody></table>`
-    : `<div class="dnote">${!chS.store && !anyWatch ? "No stores are being watched yet. Tick the stores to watch under “Alert settings” below." : "No price changes in this period. Changes are picked up each time a store's price list updates."}</div>`;
-  $("chWa").disabled = $("chCopy").disabled = !chRows.length;
+      <td class="small muted">${agoD(r.changed_at)}</td></tr>`; }).join("")}</tbody></table>`
+    : `<div class="dnote">${!chS.store && !anyWatch ? `No stores are being watched yet. <button class="btn sm" data-go="alertset">Open alert settings</button>` : chS.mode === "alerts" ? "Nothing matching your alert settings in this period. Prices are checked every day; a change shows here the day it happens." : "No price changes in this period."}</div>`;
+  $("chCopy").disabled = !chRows.length;
+  $("chWaBox").innerHTML = !chRows.length ? "" : chRcp.length ? chRcp.slice(0, 4).map((r) => `<button class="btn pri" data-wa="${esc(r.phone)}">WhatsApp to ${esc(r.name)}</button>`).join(" ") : `<button class="btn pri" data-wa="">Send on WhatsApp</button>`;
 }
 function changesText() {
   const top = chRows.slice(0, 30);
   return [`Price changes · ${areaName()} · ${chS.days === 1 ? "today" : "last " + chS.days + " days"}`, ...top.map((r) => `${+r.pct < 0 ? "🔻" : "🔺"} ${storeBy(r.store_id)?.name || "Store"}: ${r.name}${r.size ? " (" + r.size + ")" : ""} ${money(r.old_price)} → ${money(r.new_price)} (${+r.pct > 0 ? "+" : ""}${(+r.pct).toFixed(0)}%)${r.my_price != null ? ` · ours ${money(r.my_price)}` : ""}`), chRows.length > 30 ? `…and ${chRows.length - 30} more in the Price Checker` : ""].filter(Boolean).join("\n");
 }
-$("chWa").onclick = () => window.open(`https://wa.me/${/^\d{8,15}$/.test(chPrefs.wa_phone || "") ? chPrefs.wa_phone : ""}?text=` + encodeURIComponent(changesText()), "_blank", "noopener");
+$("chWaBox").onclick = (e) => { const b = e.target.closest("[data-wa]"); if (b) window.open(`https://wa.me/${/^\d{8,15}$/.test(b.dataset.wa) ? b.dataset.wa : ""}?text=` + encodeURIComponent(changesText()), "_blank", "noopener"); };
 $("chCopy").onclick = async () => { try { await navigator.clipboard.writeText(changesText()); toast("Copied"); } catch { toast("Couldn't copy"); } };
 $("chDays").onclick = (e) => { const b = e.target.closest("[data-d]"); if (!b) return; chS.days = +b.dataset.d; document.querySelectorAll("#chDays button").forEach((x) => x.classList.toggle("on", x === b)); loadChanges(); };
-$("chDir").onclick = (e) => { const b = e.target.closest("[data-r]"); if (!b) return; chS.dir = b.dataset.r; document.querySelectorAll("#chDir button").forEach((x) => x.classList.toggle("on", x === b)); loadChanges(); };
+$("chMode").onclick = (e) => { const b = e.target.closest("[data-m]"); if (!b) return; chS.mode = b.dataset.m; document.querySelectorAll("#chMode button").forEach((x) => x.classList.toggle("on", x === b)); loadChanges(); };
 $("chStore").onchange = () => { chS.store = $("chStore").value || null; loadChanges(); };
-$("chMine").onchange = loadChanges; $("chMin").onchange = loadChanges;
 $("chGrid").onclick = (e) => { const r = e.target.closest("[data-bc]"); if (r) openBarcode(r.dataset.bc); };
-$("chWatch").onchange = async (e) => {
-  const c = e.target.closest("[data-w]"); if (!c || !isAdmin) return;
-  const { error } = await sb.from("pc_stores").update({ watch: c.checked }).eq("id", c.dataset.w); if (error) { c.checked = !c.checked; return toast(error.message); }
-  const s = storeBy(c.dataset.w); if (s) s.watch = c.checked; toast(c.checked ? `Watching ${s?.name || "store"}` : "Stopped watching"); goChanges();
+// ================= home =================
+async function goStart() {
+  product = null; show("startView");
+  const mine = areaStores().find((s) => s.is_mine);
+  $("startHi").textContent = mine ? `${mine.name} against the other ${areaName()} stores` : `${areaName()} stores`;
+  $("startTiles").innerHTML = `<div class="dnote" style="grid-column:1/-1">Loading…</div>`; $("startChanges").innerHTML = "";
+  loadCart().catch(() => {});
+  try {
+    const [st, ch, sp, sy] = await Promise.all([
+      sb.rpc("pc_compare_stats", { p_area: areaId }), sb.rpc("pc_alert_feed", { p_area: areaId, p_days: 1, p_store: null, p_limit: 300 }),
+      sb.rpc("pc_specials", { p_area: areaId }), sb.from("pc_sync").select("store_id,status,last_done").in("store_id", areaStores().map((s) => s.id)),
+    ]);
+    const k = Object.fromEntries((st.data || []).map((x) => [x.verdict, x.n])), chs = ch.data || [], here = areaStores().filter((s) => s.enabled);
+    const fresh = (sy.data || []).filter((y) => y.last_done && Date.now() - new Date(y.last_done) < 36 * 3600e3).length;
+    const tile = (go, cls, small, big, sub) => `<button class="kpi ${cls}" data-go="${go}"><small>${small}</small><b>${big}</b><span>${sub}</span></button>`;
+    $("startTiles").innerHTML =
+      tile("daily", "bad", "Someone is cheaper than you", (k.higher || 0).toLocaleString(), `of ${((k.higher || 0) + (k.cheaper || 0) + (k.same || 0)).toLocaleString()} items compared`) +
+      tile("changes", "", "Price alerts today", chs.length.toLocaleString(), chs.length ? `${chs.filter((r) => +r.pct < 0).length} went down, ${chs.filter((r) => +r.pct > 0).length} went up` : "nothing matching your alert settings") +
+      tile("specials", "good", "Your specials this week", (sp.data || []).length.toLocaleString(), "see who else has them on sale") +
+      tile("daily", fresh < here.length ? "bad" : "", "Stores updated today", `${fresh} of ${here.length}`, fresh < here.length ? "open Who's cheaper to see which" : "prices refresh by themselves every day");
+    $("startChanges").innerHTML = chs.length ? `<h2 class="h2s">Latest price alerts</h2><div class="card" style="overflow:hidden">${chs.slice(0, 8).map((r) => `<div class="dstore"><div class="dn"><b>${esc(r.name)}</b><span>${stName(r.store_id)} · ${agoD(r.changed_at)}</span></div><span class="you">${money(r.old_price)}</span><b>${money(r.new_price)}</b><span class="${+r.pct < 0 ? "lo" : "hi"}" style="font-weight:700;min-width:54px;text-align:right">${+r.pct < 0 ? "▼" : "▲"} ${Math.abs(+r.pct).toFixed(0)}%</span></div>`).join("")}</div><p style="margin:10px 0 0"><button class="btn" data-go="changes">See all price changes</button></p>` : "";
+  } catch (e) { $("startTiles").innerHTML = `<div class="dnote" style="grid-column:1/-1">${esc(e.message)}</div>`; }
+}
+$("startForm").onsubmit = (e) => { e.preventDefault(); const q = $("startQ").value.trim(); if (/^\d{6,14}$/.test(q)) return openBarcode(q); goShop({ q }); };
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b && GO[b.dataset.go]) GO[b.dataset.go](); });
+function goHub() { product = null; show("hubView"); }
+
+// ================= my specials =================
+let spRows = [], spF = "all";
+async function goSpecials() {
+  product = null; show("specialsView"); $("spGrid").innerHTML = `<div class="dnote">Loading…</div>`; $("spKpis").innerHTML = "";
+  const { data, error } = await sb.rpc("pc_specials", { p_area: areaId });
+  if (error) { $("spGrid").innerHTML = `<div class="dnote">${esc(error.message)}</div>`; return; }
+  const mineId = areaStores().find((s) => s.is_mine)?.id;
+  spRows = (data || []).map((r) => { const st = (Array.isArray(r.stores) ? r.stores : []).filter((x) => x.s !== mineId); const low = st.length ? Math.min(...st.map((x) => +x.p)) : null;
+    return { ...r, st, low, beaten: low != null && low < +r.price, also: st.some((x) => x.r != null && +x.p < +x.r) }; });
+  drawSpecials();
+}
+function drawSpecials() {
+  const n = spRows.length, beaten = spRows.filter((r) => r.beaten).length, also = spRows.filter((r) => r.also).length, solo = spRows.filter((r) => r.st.length && !r.also).length;
+  $("spKpis").innerHTML = `<button class="kpi ${spF === "all" ? "on" : ""}" data-f="all"><small>My specials this week</small><b>${n}</b><span>from your website</span></button>
+    <button class="kpi bad ${spF === "beaten" ? "on" : ""}" data-f="beaten"><small>Someone beats my special</small><b>${beaten}</b><span>cheaper elsewhere right now</span></button>
+    <button class="kpi ${spF === "also" ? "on" : ""}" data-f="also"><small>Also on special elsewhere</small><b>${also}</b><span>another store has it on sale too</span></button>
+    <button class="kpi good ${spF === "solo" ? "on" : ""}" data-f="solo"><small>Only I have it on special</small><b>${solo}</b><span>others sell it at regular price</span></button>`;
+  const rows = spRows.filter((r) => spF === "all" || (spF === "beaten" && r.beaten) || (spF === "also" && r.also) || (spF === "solo" && r.st.length && !r.also));
+  const cols = areaStores().filter((s) => s.enabled && !s.is_mine);
+  $("spGrid").innerHTML = rows.length ? `<table class="grid"><thead><tr><th>Item</th><th>Regular</th><th>My special</th><th>Cheapest elsewhere</th>${cols.map((s) => `<th>${esc(s.name)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => {
+    const by = Object.fromEntries(r.st.map((x) => [x.s, x])), lowS = r.low != null ? r.st.find((x) => +x.p === r.low) : null;
+    return `<tr ${/^\d{6,14}$/.test(r.barcode || "") ? `data-bc="${esc(r.barcode)}"` : `style="cursor:default"`}><td><div class="it">${thumb(r.image_url)}<div style="min-width:0"><b>${esc(r.name)}</b><span class="code">${esc(r.barcode || r.size || "")}</span></div></div></td>
+      <td class="you"><s>${money(r.reg_price)}</s></td><td><b>${money(r.price)}</b><div class="small lo">−${r.pct}%</div></td>
+      <td>${lowS ? `<b class="${r.beaten ? "hi" : ""}">${money(r.low)}</b><div class="small muted">${stName(lowS.s)}</div>` : "—"}</td>
+      ${cols.map((s) => { const x = by[s.id]; if (!x) return `<td class="na">—</td>`; const sale = x.r != null && +x.p < +x.r; return `<td class="${+x.p < +r.price ? "low" : ""}" title="${esc(x.n || "")}">${money(x.p)}${sale ? `<div class="saletag">special · reg ${money(x.r)}</div>` : ""}</td>`; }).join("")}</tr>`; }).join("")}</tbody></table>`
+    : `<div class="dnote">${n ? "Nothing in this group." : "No specials found on your website yet. Specials are picked up each morning when your price list updates."}</div>`;
+}
+$("spKpis").onclick = (e) => { const b = e.target.closest("[data-f]"); if (!b) return; spF = b.dataset.f; drawSpecials(); };
+$("spGrid").onclick = (e) => { const r = e.target.closest("[data-bc]"); if (r) openBarcode(r.dataset.bc); };
+
+// ================= alert settings =================
+let alRcp = [], alItems = [];
+async function goAlertSet() {
+  product = null; show("alertsView");
+  const [p, r, it, sh] = await Promise.all([sb.from("pc_alert_prefs").select("*").maybeSingle(), sb.from("pc_alert_recipients").select("*").order("created_at"),
+    sb.from("pc_alert_items").select("my_key,name").eq("area_id", areaId).order("created_at", { ascending: false }).limit(2000), sb.from("pc_sheets").select("id,name,items").order("created_at", { ascending: false }).limit(30)]);
+  if (p.data) chPrefs = p.data; alRcp = r.data || []; alItems = it.data || []; bulkSheets = sh.data || [];
+  const f = chPrefs;
+  $("alDir").value = f.direction || "both"; $("alReg").checked = f.regular_only !== false; $("alMin").value = f.min_pct ?? 5; $("alAbs").value = f.min_abs ?? 0; $("alUnder").checked = !!f.undercut_only;
+  document.querySelectorAll('input[name="alMode"]').forEach((x) => (x.checked = x.value === (f.items_mode || "mine")));
+  document.querySelectorAll('input[name="alFreq"]').forEach((x) => (x.checked = x.value === (f.frequency || "daily")));
+  $("alHour").value = f.send_hour ?? 8; $("alShab").checked = f.pause_shabbos !== false; $("alInapp").checked = f.inapp !== false;
+  const here = areaStores().filter((s) => s.enabled && !s.is_mine);
+  $("alStores").innerHTML = here.map((s) => `<label class="wchk"><input type="checkbox" data-w="${esc(s.id)}" ${s.watch ? "checked" : ""}>${stDot(s.id)}${esc(s.name)}</label>`).join("") || `<span class="muted">No other stores in this location.</span>`;
+  $("alSheet").innerHTML = `<option value="">Add every item from a saved Excel sheet…</option>` + bulkSheets.map((t) => `<option value="${esc(t.id)}">${esc(t.name)} (${(t.items || []).length})</option>`).join("");
+  drawRcp(); drawAlItems();
+}
+function drawRcp() { $("alRcp").innerHTML = alRcp.length ? alRcp.map((r) => `<div class="dstore"><div class="dn"><b>${esc(r.name)}</b><span>WhatsApp +${esc(r.phone)}</span></div><label class="wchk"><input type="checkbox" data-ron="${esc(r.id)}" ${r.active ? "checked" : ""}>On</label><button type="button" class="btn sm" data-rtest="${esc(r.id)}">Send a test</button><button type="button" class="btn sm danger" data-rdel="${esc(r.id)}">Remove</button></div>`).join("") : `<div class="dnote" style="padding:14px">Nobody added yet. Add the WhatsApp number that should get the alerts.</div>`; }
+function drawAlItems() { $("alItemsN").textContent = `${alItems.length.toLocaleString()} items on your watch list`; $("alItems").innerHTML = alItems.slice(0, 200).map((i) => `<span class="witem">${esc(i.name || i.my_key)}<button type="button" data-idel="${esc(i.my_key)}" aria-label="Remove">✕</button></span>`).join("") + (alItems.length > 200 ? `<span class="muted small">and ${alItems.length - 200} more</span>` : ""); }
+$("alRcpForm").onsubmit = async (e) => {
+  e.preventDefault(); const name = $("alRName").value.trim().slice(0, 60), phone = $("alRPhone").value.replace(/\D/g, "");
+  if (!name) return toast("Type a name"); if (!/^\d{8,15}$/.test(phone)) return toast("Type the WhatsApp number with country code, for example 17325551234.");
+  const { error } = await sb.from("pc_alert_recipients").insert({ name, phone }); if (error) return toast(error.message);
+  $("alRName").value = $("alRPhone").value = ""; toast("Added"); goAlertSet();
 };
-$("chPrefsForm").onsubmit = async (e) => {
-  e.preventDefault(); if (!isAdmin) return toast("Only an admin can change this.");
-  const phone = $("chPhone").value.replace(/\D/g, "");
-  if (phone && !/^\d{8,15}$/.test(phone)) return toast("Type the WhatsApp number with country code, digits only (for example 17325551234).");
-  const row = { min_pct: Math.max(0, Math.min(90, +$("chMin").value | 0)), mine_only: $("chMine").checked, direction: chS.dir, wa_phone: phone || null };
+$("alRcp").onclick = async (e) => {
+  const d = e.target.closest("[data-rdel]"), t = e.target.closest("[data-rtest]");
+  if (t) { const r = alRcp.find((x) => x.id === t.dataset.rtest); if (r) window.open(`https://wa.me/${r.phone}?text=` + encodeURIComponent(`Test from the Price Checker: alerts for ${areaName()} will arrive on this number.`), "_blank", "noopener"); }
+  if (d) { if (!twoTap(d, "Tap again to remove")) return; const { error } = await sb.from("pc_alert_recipients").delete().eq("id", d.dataset.rdel); if (error) return toast(error.message); goAlertSet(); }
+};
+$("alRcp").onchange = async (e) => { const c = e.target.closest("[data-ron]"); if (!c) return; const { error } = await sb.from("pc_alert_recipients").update({ active: c.checked }).eq("id", c.dataset.ron); if (error) toast(error.message); };
+$("alStores").onchange = async (e) => {
+  const c = e.target.closest("[data-w]"); if (!c) return;
+  const { error } = await sb.from("pc_stores").update({ watch: c.checked }).eq("id", c.dataset.w); if (error) { c.checked = !c.checked; return toast(error.message); }
+  const s = storeBy(c.dataset.w); if (s) s.watch = c.checked; toast(c.checked ? `Watching ${s?.name || "store"}` : "Stopped watching");
+};
+$("alForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const mode = document.querySelector('input[name="alMode"]:checked')?.value || "mine";
+  const row = { direction: $("alDir").value, regular_only: $("alReg").checked, min_pct: Math.max(0, Math.min(90, +$("alMin").value | 0)), min_abs: Math.max(0, Math.min(1000, +$("alAbs").value || 0)), undercut_only: $("alUnder").checked,
+    items_mode: mode, mine_only: mode !== "all", frequency: document.querySelector('input[name="alFreq"]:checked')?.value || "daily", send_hour: Math.max(0, Math.min(23, +$("alHour").value | 0)), pause_shabbos: $("alShab").checked, inapp: $("alInapp").checked };
   const { data: ex } = await sb.from("pc_alert_prefs").select("owner").maybeSingle();
   const res = ex ? await sb.from("pc_alert_prefs").update(row).eq("owner", ex.owner) : await sb.from("pc_alert_prefs").insert(row);
   if (res.error) return toast(res.error.message);
-  chPrefs = { ...chPrefs, ...row }; toast("Saved");
+  chPrefs = { ...chPrefs, ...row }; toast("Alert settings saved");
 };
+// watch list: search my own store's items
+$("alFind").oninput = () => { clearTimeout($("alFind").h); $("alFind").h = setTimeout(async () => {
+  const q = $("alFind").value.trim().replace(/[%_\\,()]/g, ""), mine = areaStores().find((s) => s.is_mine);
+  if (q.length < 2 || !mine) { $("alFound").innerHTML = ""; return; }
+  let qy = sb.from("pc_catalog").select("key,name,barcode,price").eq("store_id", mine.id).limit(12);
+  qy = /^\d{4,}$/.test(q) ? qy.like("barcode", `%${q}%`) : q.split(/\s+/).reduce((a, w) => a.ilike("name", `%${w}%`), qy);
+  const { data } = await qy; const have = new Set(alItems.map((i) => i.my_key));
+  $("alFound").innerHTML = (data || []).map((i) => `<div class="dstore"><div class="dn"><b>${esc(i.name)}</b><span>${esc(i.barcode || "")} · ${money(i.price)}</span></div>${have.has(i.key) ? `<span class="pill auto">Watching</span>` : `<button type="button" class="btn sm pri" data-iadd="${esc(i.key)}" data-nm="${esc(i.name)}">Watch</button>`}</div>`).join("") || `<div class="dnote" style="padding:12px">Nothing found in your store's list.</div>`;
+}, 300); };
+$("alFound").onclick = async (e) => { const b = e.target.closest("[data-iadd]"); if (!b) return; const { error } = await sb.from("pc_alert_items").upsert({ area_id: areaId, my_key: b.dataset.iadd, name: b.dataset.nm }, { onConflict: "area_id,my_key" }); if (error) return toast(error.message); alItems.unshift({ my_key: b.dataset.iadd, name: b.dataset.nm }); b.outerHTML = `<span class="pill auto">Watching</span>`; drawAlItems(); };
+$("alItems").onclick = async (e) => { const b = e.target.closest("[data-idel]"); if (!b) return; const { error } = await sb.from("pc_alert_items").delete().eq("area_id", areaId).eq("my_key", b.dataset.idel); if (error) return toast(error.message); alItems = alItems.filter((i) => i.my_key !== b.dataset.idel); drawAlItems(); };
+$("alSheet").onchange = async () => {
+  const t = bulkSheets.find((x) => x.id === $("alSheet").value), mine = areaStores().find((s) => s.is_mine); $("alSheet").value = ""; if (!t || !mine) return;
+  const keys = [...new Set((t.items || []).map((x) => String(x.c || "").replace(/\D/g, "").replace(/^0+/, "")).filter((k) => k.length >= 8))]; let added = 0;
+  for (let k = 0; k < keys.length; k += 150) {
+    const { data } = await sb.from("pc_catalog").select("key,name").eq("store_id", mine.id).in("bkey", keys.slice(k, k + 150));
+    if (data?.length) { const { error } = await sb.from("pc_alert_items").upsert(data.map((i) => ({ area_id: areaId, my_key: i.key, name: i.name })), { onConflict: "area_id,my_key" }); if (error) return toast(error.message); added += data.length; }
+  }
+  toast(`${added.toLocaleString()} of ${keys.length.toLocaleString()} items from “${t.name}” are on the watch list`); goAlertSet();
+};
+
+// ----- item page: fill each store from today's collected price list, so nothing has to be refreshed by hand -----
+let listPrices = {}, listTimes = {};
+async function loadListPrices() {
+  listPrices = {}; if (!/^\d{6,14}$/.test(product?.barcode || "")) return; const pid = product.id;
+  const [lk, sy] = await Promise.all([sb.rpc("pc_bulk_lookup", { p_area: areaId, p_codes: [product.barcode] }), sb.from("pc_sync").select("store_id,last_done").in("store_id", areaStores().map((s) => s.id))]);
+  if (product?.id !== pid) return;
+  listTimes = Object.fromEntries((sy.data || []).map((y) => [y.store_id, y.last_done]));
+  for (const x of lk.data?.[0]?.stores || []) listPrices[x.s] = x;
+  applyListPrices();
+}
+function applyListPrices() {
+  for (const s of onStores()) { const p = prices[s.id], l = listPrices[s.id];
+    if (l && p?.price == null) prices[s.id] = { ...(p || {}), store_id: s.id, status: "found", price: +l.p, product_name: l.n, size: l.z || p?.size, image_url: l.i || p?.image_url, match: l.k === "name" ? "possible" : "exact", checked_at: listTimes[s.id] || new Date().toISOString(), last_attempt_at: p?.last_attempt_at || listTimes[s.id] || new Date().toISOString(), message: null }; }
+}
 
 // ================= who's cheaper (daily full-list comparison) =================
 let dailyF = "higher", dailyQ = "", dailyRows = [], dailyMore = false, dailySync = [], dailyTimer = null, dailySort = null;
@@ -1716,7 +1911,11 @@ async function openBarcode(raw) {
   show("prodView");
   renderProduct(); autoCheck();
 }
-function autoCheck() {
+async function autoCheck() {
+  const pid = product?.id;
+  try { await loadListPrices(); } catch {}
+  if (!product || product.id !== pid) return;
+  renderProduct();
   const todo = onStores().filter((s) => !prices[s.id] || !prices[s.id].last_attempt_at);
   if (todo.length) checkStores(todo);
 }
@@ -1738,7 +1937,7 @@ async function checkStores(list, force = false, second = false) {
       } catch (e) {
         if (product?.id === pid) prices[s.id] = { ...(prices[s.id] || {}), store_id: s.id, status: "error", message: e.message, last_attempt_at: new Date().toISOString() };
       }
-      busy.delete(bk(s.id, pid)); if (product?.id === pid) renderProduct();
+      busy.delete(bk(s.id, pid)); if (product?.id === pid) { applyListPrices(); renderProduct(); }
     }
   };
   await Promise.all(Array.from({ length: Math.min(4, list.length) }, worker));

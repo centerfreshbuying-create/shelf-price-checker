@@ -120,7 +120,7 @@ function toPrice(v: unknown, centsHint = false): number | null {
 const decode = (s: string) =>
   s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const SIZE_RE = /(\d+(?:\.\d+)?\s?(?:fl\.?\s?oz|oz|lb|lbs|g|kg|ml|l|ct|count|pk|pack)\b)/i;
-type Cand = { price: number; name?: string; image?: string; size?: string; url?: string; id?: number | string };
+type Cand = { price: number; name?: string; image?: string; size?: string; url?: string; id?: number | string; reg?: number };
 // Self-Point stores (Moisha's…): search results give name, brand, size and the branch's price, but no barcode
 function fromSelfPoint(arr: any[], code: string, url: string): Cand[] {
   const origin = new URL(url).origin;
@@ -134,7 +134,7 @@ function fromSelfPoint(arr: any[], code: string, url: string): Cand[] {
     const unit = str(p.unitOfMeasure?.names?.["2"]);
     const size = p.weight && unit ? `${p.weight} ${unit}` : name?.match(SIZE_RE)?.[1];
     const img = str(p.image?.url)?.replace("{{size}}", "medium").replace(/\{\{extension[^}]*\}\}/, "jpg");
-    return { price, name, image: img, size, url: origin + "/", id: p.id ?? p.productId };
+    return { price, name, image: img, size, url: origin + "/", id: p.id ?? p.productId, reg: toPrice(b.regularPrice) || price };
   }).filter((c) => c.price && c.id != null);
 }
 // Stores behind a "checking your browser" page are read through Firecrawl's page loader (normal mode, no stealth).
@@ -192,7 +192,10 @@ async function catalogPage(store: any, cur: any) {
     const imgBase = typeof j.TImgUrl === "string" && /^https:\/\//.test(j.TImgUrl) ? j.TImgUrl : "";
     const items = arr.map((p) => {
       const name = str(p.N) ? decode(str(p.N)!) : "", bc = String(p.SKU || "").replace(/\D/g, "");
-      return clean({ key: bc || "id" + p.Id, barcode: bc || null, name, size: name.match(SIZE_RE)?.[1] || null, price: toPrice(p.P_v) || toPrice(p.P),
+      // a special can be "10 for $28.99" (PQ = 10); O is then the regular price for one
+      const sp = p.SP === true || p.SP === "true", pq = sp && Number(p.PQ) > 1 ? Number(p.PQ) : 1, pv = toPrice(p.P_v) || toPrice(p.P);
+      const price = pv ? Math.round(pv / pq * 100) / 100 : null;
+      return clean({ key: bc || "id" + p.Id, barcode: bc || null, name, size: name.match(SIZE_RE)?.[1] || null, price, reg: (sp && toPrice(p.O)) || price,
         image: imgBase && str(p.iU) ? imgBase + encodeURIComponent(p.iU) : null,
         url: typeof j.TUrl === "string" && p.Id ? origin + "/" + j.TUrl.replace("[PRODUCT-ID]", encodeURIComponent(p.Id)) : origin + "/" });
     }).filter(Boolean);
@@ -208,7 +211,7 @@ async function catalogPage(store: any, cur: any) {
     const items = arr.map((p) => {
       const g = p.groceryPrice || {}, name = str(p.name) ? title(decode(str(p.name)!)) : "", bc = String(p.upc || p.sku || "").replace(/\D/g, "");
       return clean({ key: bc || "id" + p.id, barcode: bc || null, name, size: name.match(SIZE_RE)?.[1] || null,
-        price: (g.specialUsed && toPrice(g.specialPrice)) || toPrice(g.basicPrice) || toPrice(p.searchPrice?.minPrice),
+        price: (g.specialUsed && toPrice(g.specialPrice)) || toPrice(g.basicPrice) || toPrice(p.searchPrice?.minPrice), reg: toPrice(g.basicPrice) || null,
         image: str(p.mainImage?.previewUrl) || str(p.mainImage?.mainUrl) || null, url: p.id ? `${bx[1]}/products/${p.id}${p.seo?.slug ? "-" + p.seo.slug : ""}` : bx[1] + "/" });
     }).filter(Boolean);
     return { items, next: arr.length === 100 && page < 99 ? { page: page + 1 } : null, pages: 100 };
@@ -224,7 +227,7 @@ async function catalogPage(store: any, cur: any) {
     if (r.status >= 400) throw new Error(viaFc ? "fc:" + r.status : "http");
     const j = JSON.parse(r.text.replace(/^[^{]*/, "").replace(/[^}]*$/, ""));
     const arr: any[] = j.products || [];
-    const items = fromSelfPoint(arr, "", url).map((c) => clean({ key: "sp" + c.id, barcode: null, name: c.name, size: c.size || null, price: c.price, image: c.image || null, url: c.url }));
+    const items = fromSelfPoint(arr, "", url).map((c) => clean({ key: "sp" + c.id, barcode: null, name: c.name, size: c.size || null, price: c.price, reg: c.reg ?? c.price, image: c.image || null, url: c.url }));
     return { items: items.filter(Boolean), next: arr.length === 400 && page < 190 ? { page: page + 1 } : null, pages: null };
   }
   throw new Error("nolist");
