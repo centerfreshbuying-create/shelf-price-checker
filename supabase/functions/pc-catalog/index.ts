@@ -120,7 +120,7 @@ function toPrice(v: unknown, centsHint = false): number | null {
 const decode = (s: string) =>
   s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const SIZE_RE = /(\d+(?:\.\d+)?\s?(?:fl\.?\s?oz|oz|lb|lbs|g|kg|ml|l|ct|count|pk|pack)\b)/i;
-type Cand = { price: number; name?: string; image?: string; size?: string; url?: string; id?: number | string; reg?: number };
+type Cand = { price: number; name?: string; image?: string; size?: string; url?: string; id?: number | string; reg?: number; bc?: string };
 // Self-Point stores (Moisha's…): search results give name, brand, size and the branch's price, but no barcode
 function fromSelfPoint(arr: any[], code: string, url: string): Cand[] {
   const origin = new URL(url).origin;
@@ -134,7 +134,7 @@ function fromSelfPoint(arr: any[], code: string, url: string): Cand[] {
     const unit = str(p.unitOfMeasure?.names?.["2"]);
     const size = p.weight && unit ? `${p.weight} ${unit}` : name?.match(SIZE_RE)?.[1];
     const img = str(p.image?.url)?.replace("{{size}}", "medium").replace(/\{\{extension[^}]*\}\}/, "jpg");
-    return { price, name, image: img, size, url: origin + "/", id: p.id ?? p.productId, reg: toPrice(b.regularPrice) || price };
+    return { price, name, image: img, size, url: origin + "/", id: p.id ?? p.productId, reg: toPrice(b.regularPrice) || price, bc: String(p.localBarcode || p.barcode || "").replace(/\D/g, "") };
   }).filter((c) => c.price && c.id != null);
 }
 // Stores behind a "checking your browser" page are read through Firecrawl's page loader (normal mode, no stealth).
@@ -220,15 +220,15 @@ async function catalogPage(store: any, cur: any) {
     const viaFc = isBrowserStore(store);
     if (viaFc && !FC_KEY) throw new Error("fc:nokey");
     const base = (viaFc ? await spResolve(su) : su).split("?")[0];
-    // the same filter the store's own site uses: only items that are on sale at this branch right now
-    const filters = encodeURIComponent(JSON.stringify({ must: { exists: ["family.id", "family.categoriesPaths.id", "branch.regularPrice"], term: { "branch.isActive": true, "branch.isVisible": true } }, mustNot: { term: { "branch.regularPrice": 0 } } }));
-    const url = `${base}?appId=4&filters=${filters}&from=${page * 400}&size=400&sort=${encodeURIComponent(JSON.stringify({ id: "asc" }))}`;
+    // the same filter the store's own site uses (items on sale at this branch now); asking for localBarcode makes the list carry each item's barcode
+    const filters = encodeURIComponent(JSON.stringify({ must: { exists: ["family.id", "family.categoriesPaths.id", "branch.regularPrice", "localBarcode"], term: { "branch.isActive": true, "branch.isVisible": true } }, mustNot: { term: { "branch.regularPrice": 0 } } }));
+    const url = `${base}?appId=4&filters=${filters}&from=${page * 300}&size=300&sort=${encodeURIComponent(JSON.stringify({ id: "asc" }))}`;
     const r = viaFc ? await viaFirecrawl(url) : await safeFetch(url, "application/json");
     if (r.status >= 400) throw new Error(viaFc ? "fc:" + r.status : "http");
     const j = JSON.parse(r.text.replace(/^[^{]*/, "").replace(/[^}]*$/, ""));
     const arr: any[] = j.products || [];
-    const items = fromSelfPoint(arr, "", url).map((c) => clean({ key: "sp" + c.id, barcode: null, name: c.name, size: c.size || null, price: c.price, reg: c.reg ?? c.price, image: c.image || null, url: c.url }));
-    return { items: items.filter(Boolean), next: arr.length === 400 && page < 190 ? { page: page + 1 } : null, pages: null };
+    const items = fromSelfPoint(arr, "", url).map((c) => clean({ key: "sp" + c.id, barcode: c.bc || null, name: c.name, size: c.size || null, price: c.price, reg: c.reg ?? c.price, image: c.image || null, url: c.url }));
+    return { items: items.filter(Boolean), next: arr.length === 300 && page < 250 ? { page: page + 1 } : null, pages: null };
   }
   throw new Error("nolist");
 }
