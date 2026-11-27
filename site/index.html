@@ -1639,19 +1639,31 @@ $("alSheet").onchange = async () => {
   toast(`${added.toLocaleString()} of ${keys.length.toLocaleString()} items from “${t.name}” are on the watch list`); goAlertSet();
 };
 
-// ----- item page: fill each store from today's collected price list, so nothing has to be refreshed by hand -----
+// ----- item page: every store is filled from today's collected price list, so nothing has to be refreshed by hand -----
 let listPrices = {}, listTimes = {};
 async function loadListPrices() {
   listPrices = {}; if (!/^\d{6,14}$/.test(product?.barcode || "")) return; const pid = product.id;
-  const [lk, sy] = await Promise.all([sb.rpc("pc_bulk_lookup", { p_area: areaId, p_codes: [product.barcode] }), sb.from("pc_sync").select("store_id,last_done").in("store_id", areaStores().map((s) => s.id))]);
+  const [lk, sy] = await Promise.all([sb.rpc("pc_item_lookup", { p_area: areaId, p_code: product.barcode }), sb.from("pc_sync").select("store_id,last_done").in("store_id", areaStores().map((s) => s.id))]);
   if (product?.id !== pid) return;
-  listTimes = Object.fromEntries((sy.data || []).map((y) => [y.store_id, y.last_done]));
-  for (const x of lk.data?.[0]?.stores || []) listPrices[x.s] = x;
+  listTimes = Object.fromEntries((sy.data || []).filter((y) => y.last_done).map((y) => [y.store_id, y.last_done]));
+  for (const x of Array.isArray(lk.data) ? lk.data : []) listPrices[x.s] = x;
   applyListPrices();
 }
 function applyListPrices() {
-  for (const s of onStores()) { const p = prices[s.id], l = listPrices[s.id];
-    if (l && p?.price == null) prices[s.id] = { ...(p || {}), store_id: s.id, status: "found", price: +l.p, product_name: l.n, size: l.z || p?.size, image_url: l.i || p?.image_url, match: l.k === "name" ? "possible" : "exact", checked_at: listTimes[s.id] || new Date().toISOString(), last_attempt_at: p?.last_attempt_at || listTimes[s.id] || new Date().toISOString(), message: null }; }
+  for (const s of onStores()) {
+    const p = prices[s.id], l = listPrices[s.id], t = listTimes[s.id];
+    if (!t) continue; // no collected list for this store: the live check handles it
+    const mine = p && (p.source === "manual" || p.match === "pinned" || p.pinned_url); // a price or link you set yourself always stays
+    if (mine && p.price != null) continue;
+    const newer = !p?.checked_at || new Date(t) > new Date(p.checked_at);
+    if (l && (p?.price == null || newer || p.status !== "found")) {
+      const sale = l.r != null && +l.p < +l.r;
+      prices[s.id] = { ...(p || {}), store_id: s.id, status: "found", price: +l.p, product_name: l.n, size: [l.z, sale ? `special, regular ${money(l.r)}` : ""].filter(Boolean).join(" · "), image_url: l.i || p?.image_url, product_url: l.u || p?.product_url,
+        match: l.k === "barcode" ? "exact" : "possible", checked_at: t, last_attempt_at: t, message: null };
+    } else if (!l && (p?.price == null || p.status !== "found" || p.match === "possible")) {
+      prices[s.id] = { store_id: s.id, status: "not_found", price: null, message: "Not in this store's price list today.", last_attempt_at: t, checked_at: null };
+    } else if (p?.message && p.status !== "found") prices[s.id] = { ...p, message: null };
+  }
 }
 
 // ================= who's cheaper (daily full-list comparison) =================
