@@ -370,6 +370,9 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-variant-num
 .dnote{padding:28px 18px;text-align:center;color:var(--muted)}
 .grid td.hi{color:var(--red);font-weight:700} .grid td.lo{color:var(--leaf);font-weight:700}
 .approx{color:var(--muted);font-weight:600;margin-left:3px}
+.sale{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:6px;background:#fde68a;color:#7a4b00;font-size:11px;font-weight:800;letter-spacing:.02em;vertical-align:1px}
+.reg{display:block;font-size:11.5px;color:var(--muted);font-weight:600;text-decoration:line-through}
+.fixacts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 /* list */
 .listgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
 .qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -766,7 +769,7 @@ body:not(.is-admin) .admin-only{display:none!important}
         <select id="fixPct" class="btn" aria-label="Minimum difference"></select>
         <input id="fixQ" type="search" placeholder="Search item or barcode" aria-label="Search items"></div>
     </div>
-    <div class="seg" id="fixSeg" style="margin-bottom:12px"><button data-t="todo" class="on">To fix</button><button data-t="fixed">Fixed</button></div>
+    <div class="seg" id="fixSeg" style="margin-bottom:12px"><button data-t="todo" class="on">To fix</button><button data-t="fixed">Fixed</button><button data-t="ignored">Ignored</button><button data-t="deleted">Deleted</button></div>
     <div class="gridwrap" id="fixGrid"></div>
     <div id="fixMoreBox" style="text-align:center;margin:14px 0"></div>
   </section>
@@ -1050,12 +1053,19 @@ function show(view) {
   // the browser's Back button moves between the app's own pages instead of leaving it
   if (!navPop && view !== "noView") {
     const st = { v: view, bc: view === "prodView" ? product?.barcode || null : null }, cur = window.history.state;
-    const url = location.pathname + location.search + (st.bc ? "#" + st.bc : "");
+    // the page name goes in the address too, so a refresh opens the same page
+    const url = location.pathname + location.search + (st.bc ? "#" + st.bc : view === "startView" ? "" : "#/" + view.replace(/View$/, ""));
     try { if (!cur || (cur.v === st.v && cur.bc === st.bc)) window.history.replaceState(st, "", url); else window.history.pushState(st, "", url); } catch {}
   }
   window.scrollTo(0, 0);
 }
 let navPop = false;
+const VIEW_GO = { homeView: () => goHome(), compareView: () => goCompare(), listView: () => goList(), reportView: () => goReport(), bulkView: () => goBulk(), usersView: () => goUsers(), dailyView: () => goDaily(), fixView: () => goFix(), shopView: () => goShop(), cartView: () => goCart(), changesView: () => goChanges(), startView: () => goStart(), specialsView: () => goSpecials(), hubView: () => goHub(), alertsView: () => goAlertSet(), schedView: () => goSchedule(), setView: () => $("goSettings").onclick() };
+// page to reopen after a refresh: #/fix in the address, or the page saved in the browser's history entry
+function bootView() {
+  const m = location.hash.match(/^#\/([a-z]+)$/), v = m ? m[1] + "View" : window.history.state?.v;
+  return v && v !== "prodView" && VIEW_GO[v] && !(v === "setView" && !isAdmin) && !(v === "usersView" && !isAdmin) ? v : null;
+}
 const GO = { start: () => goStart(), home: () => goHome(), compare: () => goCompare(), daily: () => goDaily(), fix: () => goFix(), shop: () => goShop({}), deals: () => goShop({ sort: "deal", min: 3 }), cart: () => goCart(), changes: () => goChanges(), specials: () => goSpecials(),
   list: () => goList(), report: () => goReport(), settings: () => $("goSettings").onclick(), bulk: () => goBulk(), users: () => goUsers(), hub: () => goHub(), alertset: () => goAlertSet(), schedule: () => goSchedule() };
 addEventListener("popstate", async (e) => {
@@ -1064,7 +1074,7 @@ addEventListener("popstate", async (e) => {
   navPop = true;
   try {
     if (st.v === "prodView" && st.bc) await openBarcode(st.bc);
-    else await ({ homeView: goHome, compareView: goCompare, listView: goList, reportView: goReport, bulkView: goBulk, usersView: goUsers, dailyView: goDaily, fixView: goFix, shopView: () => goShop(), cartView: goCart, changesView: goChanges, startView: goStart, specialsView: goSpecials, hubView: goHub, alertsView: goAlertSet, schedView: goSchedule, setView: () => $("goSettings").onclick() }[st.v] || goHome)();
+    else await (VIEW_GO[st.v] || goHome)();
   } catch {} finally { navPop = false; }
 });
 function setHH() { document.documentElement.style.setProperty("--hh", $("hdr").offsetHeight + "px"); }
@@ -1147,7 +1157,8 @@ async function boot() {
   await Promise.all([loadList(), loadAlerts()]);
   loadNotifs(); clearInterval(boot.t); boot.t = setInterval(loadNotifs, 60000);
   const hc = location.hash.match(/^#(\d{6,14})$/);
-  if (hc) openBarcode(hc[1]); else goStart();
+  const bv = hc ? null : bootView();
+  if (hc) openBarcode(hc[1]); else if (bv) Promise.resolve(VIEW_GO[bv]()).catch(() => goStart()); else goStart();
 }
 addEventListener("hashchange", () => { if (navPop) return; const hc = location.hash.match(/^#(\d{6,14})$/); if (hc && hc[1] !== product?.barcode) openBarcode(hc[1]); });
 async function loadAll(strict) {
@@ -1590,25 +1601,54 @@ async function loadFix(more) {
   fixMore = r.length > 100; fixRows = (more ? fixRows : []).concat(r.slice(0, 100));
   drawFix();
 }
+const FIX_TABS = { todo: "To fix", fixed: "Fixed", ignored: "Ignored", deleted: "Deleted" };
+const onSale = (p, r) => r != null && +r > 0 && +p > 0 && +r > +p + 0.005;
+const lowSale = (p, by) => Object.values(by).some((x) => +x.p === +p.low_price && onSale(x.p, x.r));
+function fixActs(p) {
+  const k = esc(p.my_key), n = esc(p.name), day = (t) => `<span class="small muted">${new Date(t).toLocaleDateString()}</span>`;
+  const ign = `<button class="btn sm" data-act="ign" data-key="${k}" title="Leave this item out of To fix and Who's cheaper">Ignore</button>`;
+  const del = `<button class="btn sm" data-act="del" data-key="${k}" style="color:var(--red)" title="Take this item off every list. You can restore it for 30 days.">Delete</button>`;
+  if (fixTab === "todo") return `<div class="fixacts"><label class="fixck"><input type="checkbox" data-fix="${k}" aria-label="Mark ${n} fixed"> Fixed</label>${ign}${del}</div>`;
+  if (fixTab === "fixed") return `<div class="fixacts">${day(p.fixed_at)} <button class="btn sm" data-unfix="${k}">Put back</button></div>`;
+  if (fixTab === "ignored") return `<div class="fixacts">${day(p.ignored_at)} <button class="btn sm" data-act="unign" data-key="${k}">Put back</button>${del}</div>`;
+  return `<div class="fixacts">${day(p.deleted_at)} <span class="small muted">${p.days_left} day${p.days_left === 1 ? "" : "s"} left</span> <button class="btn sm" data-act="undel" data-key="${k}">Restore</button></div>`;
+}
 function drawFix() {
   const nameOf = Object.fromEntries(dailySync.map((s) => [s.id, s.name]));
-  document.querySelectorAll("#fixSeg button").forEach((b) => { b.classList.toggle("on", b.dataset.t === fixTab); b.textContent = b.dataset.t === "todo" ? `To fix (${(fixN.todo || 0).toLocaleString()})` : `Fixed (${(fixN.fixed || 0).toLocaleString()})`; });
+  document.querySelectorAll("#fixSeg button").forEach((b) => { b.classList.toggle("on", b.dataset.t === fixTab); b.textContent = `${FIX_TABS[b.dataset.t]} (${(fixN[b.dataset.t] || 0).toLocaleString()})`; });
   $("fixSub").textContent = fixTab === "todo"
     ? `Items where another store is at least ${fixMin()}% cheaper than your price.${fixN.back ? ` ${fixN.back} came back after you fixed them because a store went even lower.` : ""} Tick Fixed when you've dealt with one.`
-    : "Items you marked fixed. One comes back to the To fix list by itself if a store drops its price below what it was when you fixed it.";
-  if (!fixRows.length) { $("fixGrid").innerHTML = `<div class="dnote">${fixQ ? "No items match that search." : fixTab === "todo" ? `Nothing to fix at ${fixMin()}% or more. Choose a lower percentage to see more.` : "Nothing marked fixed yet."}</div>`; $("fixMoreBox").innerHTML = ""; return; }
+    : fixTab === "fixed" ? "Items you marked fixed. One comes back to the To fix list by itself if a store drops its price below what it was when you fixed it."
+    : fixTab === "ignored" ? "Items you ignored. They stay out of To fix and Who's cheaper until you put them back."
+    : "Items you deleted. Restore one within 30 days; after that it's gone for good and won't come back on any list.";
+  if (!fixRows.length) { $("fixGrid").innerHTML = `<div class="dnote">${fixQ ? "No items match that search." : fixTab === "todo" ? `Nothing to fix at ${fixMin()}% or more. Choose a lower percentage to see more.` : fixTab === "fixed" ? "Nothing marked fixed yet." : fixTab === "ignored" ? "No ignored items." : "Nothing deleted in the last 30 days."}</div>`; $("fixMoreBox").innerHTML = ""; return; }
   const cols = dailySync.filter((x) => !x.is_mine && (x.last_done || x.sync !== "off"));
-  $("fixGrid").innerHTML = `<table class="grid"><thead><tr><th>Item</th><th>Your price</th>${cols.map((x) => `<th>${esc(x.name)}</th>`).join("")}<th>Cheaper by</th><th>${fixTab === "todo" ? "Fixed" : "Fixed on"}</th></tr></thead><tbody>${fixRows.map((p) => {
+  $("fixGrid").innerHTML = `<table class="grid"><thead><tr><th>Item</th><th>Your price</th>${cols.map((x) => `<th>${esc(x.name)}</th>`).join("")}<th>Cheaper by</th><th>${{ todo: "Fixed", fixed: "Fixed on", ignored: "Ignored on", deleted: "Deleted" }[fixTab]}</th></tr></thead><tbody>${fixRows.map((p) => {
     const by = Object.fromEntries((Array.isArray(p.stores) ? p.stores : []).map((x) => [x.s, x]));
     return `<tr ${/^\d{6,14}$/.test(p.barcode || "") ? `data-bc="${esc(p.barcode)}"` : `style="cursor:default"`}><td><div class="it">${thumb(p.image_url)}<div style="min-width:0"><b>${esc(p.name)}</b><span class="code">${esc(p.barcode || p.size || "")}</span>${fixTab === "todo" && p.fixed_low != null ? `<span class="small muted" style="display:block">Back again: lowest was ${money(p.fixed_low)} when you fixed it</span>` : ""}</div></div></td>
-      <td class="you">${money(p.my_price)}</td>
-      ${cols.map((c) => { const x = by[c.id]; return x ? `<td class="${+x.p === +p.low_price ? "low" : ""}" title="${esc(x.n || "")}${x.k === "name" ? " (matched by name)" : ""}">${money(x.p)}${x.k === "name" ? `<span class="approx">≈</span>` : ""}</td>` : `<td class="na">—</td>`; }).join("")}
-      <td class="hi">${(+p.pct).toFixed(0)}%<div class="small muted">${money(p.diff)} less</div></td>
-      <td>${fixTab === "todo" ? `<label class="fixck"><input type="checkbox" data-fix="${esc(p.my_key)}" aria-label="Mark ${esc(p.name)} fixed"> Fixed</label>` : `<span class="small muted">${new Date(p.fixed_at).toLocaleDateString()}</span> <button class="btn sm" data-unfix="${esc(p.my_key)}">Put back</button>`}</td></tr>`;
+      <td class="you">${money(p.my_price)}${onSale(p.my_price, p.my_reg) ? `<span class="sale">SALE</span><span class="reg">Reg ${money(p.my_reg)}</span>` : ""}</td>
+      ${cols.map((c) => { const x = by[c.id]; return x ? `<td class="${+x.p === +p.low_price ? "low" : ""}" title="${esc(x.n || "")}${x.k === "name" ? " (matched by name)" : ""}${onSale(x.p, x.r) ? ` · on sale, regular ${money(x.r)}` : ""}">${money(x.p)}${x.k === "name" ? `<span class="approx">≈</span>` : ""}${onSale(x.p, x.r) ? `<span class="sale">SALE</span><span class="reg">Reg ${money(x.r)}</span>` : ""}</td>` : `<td class="na">—</td>`; }).join("")}
+      <td class="hi">${p.pct == null ? "—" : `${(+p.pct).toFixed(0)}%<div class="small muted">${money(p.diff)} less</div>`}${lowSale(p, by) ? `<div class="small muted">sale price</div>` : ""}</td>
+      <td>${fixActs(p)}</td></tr>`;
   }).join("")}</tbody></table>`;
   $("fixMoreBox").innerHTML = fixMore ? `<button class="btn" id="fixMoreBtn">Show 100 more</button>` : "";
 }
 $("fixGrid").onclick = async (e) => {
+  const a = e.target.closest("[data-act]");
+  if (a) {
+    e.stopPropagation();
+    const act = a.dataset.act, key = a.dataset.key;
+    if (act === "del" && !twoTap(a, "Tap again")) return;
+    a.disabled = true;
+    try {
+      const [fn, on] = { ign: ["pc_ignore_item", true], unign: ["pc_ignore_item", false], del: ["pc_delete_item", true], undel: ["pc_delete_item", false] }[act];
+      const { error } = await sb.rpc(fn, { p_area: areaId, p_key: key, p_on: on }); if (error) throw new Error(error.message);
+      fixRows = fixRows.filter((p) => p.my_key !== key);
+      toast({ ign: "Ignored. Find it under the Ignored tab.", unign: "Back in the comparison", del: "Deleted. You can restore it from the Deleted tab for 30 days.", undel: "Restored" }[act]);
+      await loadFix(false);
+    } catch (er) { a.disabled = false; toast(er.message); }
+    return;
+  }
   const c = e.target.closest("[data-fix],[data-unfix]");
   if (c) {
     e.stopPropagation(); const on = !!c.dataset.fix, key = c.dataset.fix || c.dataset.unfix; c.disabled = true;
