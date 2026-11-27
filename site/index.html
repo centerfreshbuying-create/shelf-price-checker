@@ -1663,7 +1663,6 @@ async function loadListPrices() {
 }
 const gramsOf = (t) => { const m = String(t || "").toLowerCase().match(/(\d+(?:\.\d+)?)\s*(fl\.?\s?oz|oz|ounces?|lbs?|pounds?|kg|grams?|g|ml|l)\b/); if (!m) return null; const u = m[2].replace(/[\s.]/g, ""); const f = { floz: 28.35, oz: 28.35, ounce: 28.35, ounces: 28.35, lb: 453.6, lbs: 453.6, pound: 453.6, pounds: 453.6, kg: 1000, l: 1000 }[u] || 1; return +m[1] * f; };
 function applyListPrices() {
-  const want = gramsOf(product?.size) ?? gramsOf(product?.name);
   for (const s of onStores()) {
     const p = prices[s.id], l = listPrices[s.id], t = listTimes[s.id];
     if (!t) continue; // no collected list for this store: the live check handles it
@@ -1677,10 +1676,9 @@ function applyListPrices() {
       continue;
     }
     if (l || !p) continue; // nothing in the list and never checked live: the live check runs next
-    // a live result stays when it's the barcode itself, or the same size; a loose guess (no size, or another size) is dropped
-    const got = gramsOf(p.size) ?? gramsOf(p.product_name), sameSize = want != null && got != null && Math.abs(want - got) / Math.max(want, got) <= 0.06;
-    if (p.price != null && (p.match === "exact" || sameSize)) { if (p.message) prices[s.id] = { ...p, message: null }; continue; }
-    if (p.last_attempt_at) prices[s.id] = { store_id: s.id, status: "not_found", price: null, message: "Not found at this store today.", last_attempt_at: p.last_attempt_at, checked_at: null };
+    // a price that was found before stays on screen until a newer one replaces it
+    if (p.price != null) { if (p.message || p.status !== "found") prices[s.id] = { ...p, status: "found", message: null }; continue; }
+    if (p.last_attempt_at) prices[s.id] = { ...p, store_id: s.id, status: "not_found", price: null, message: "No price found at this store yet." };
   }
 }
 
@@ -1995,7 +1993,14 @@ async function checkStores(list, force = false, second = false) {
   const worker = async () => {
     for (let s; (s = queue.shift());) {
       try {
+        const prev = product?.id === pid ? prices[s.id] : null;
         const r = await storeCheck({ action: "check", product_id: pid, store_id: s.id, force, second }, s);
+        // a check that comes back empty never wipes a price that was found before: it stays until a new price replaces it
+        if (r && r.price == null && prev?.price != null) {
+          const keep = { price: prev.price, product_name: prev.product_name || null, image_url: prev.image_url || null, size: prev.size || null, match: prev.match || null, status: "found" };
+          sb.from("pc_prices").update(keep).eq("product_id", pid).eq("store_id", s.id).then(() => {});
+          Object.assign(r, keep, { checked_at: prev.checked_at, product_url: r.product_url || prev.product_url, message: null });
+        }
         if (product?.id === pid) {
           const last = history.filter((x) => x.store_id === s.id).at(-1);
           if (r.price != null && (!last || +last.price !== +r.price)) history.push({ store_id: s.id, price: r.price, recorded_at: r.checked_at || new Date().toISOString() });
