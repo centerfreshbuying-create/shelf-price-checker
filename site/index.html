@@ -358,6 +358,9 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-variant-num
 .grid th.sortable{cursor:pointer;user-select:none}
 .grid th.sortable:hover,.grid th.sortable.on{color:var(--ink)}
 .grid th.sortable.on{box-shadow:inset 0 -2px 0 var(--leaf)}
+.packrow{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13.5px;flex-wrap:wrap}
+.packrow input{width:58px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:inherit;border-radius:8px;padding:4px 6px;font:inherit;text-align:center}
+.packrow input::placeholder{color:inherit;opacity:.6}
 .mysale{margin-top:6px;display:inline-block;background:var(--sun,#ffd23f);color:#1a1a1a;border-radius:8px;padding:3px 9px;font-size:13.5px;font-weight:600}
 .fixck{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .fixck input{width:20px;height:20px;accent-color:var(--leaf);cursor:pointer}
@@ -1627,7 +1630,7 @@ function drawFix() {
     const by = Object.fromEntries((Array.isArray(p.stores) ? p.stores : []).map((x) => [x.s, x]));
     return `<tr ${/^\d{6,14}$/.test(p.barcode || "") ? `data-bc="${esc(p.barcode)}"` : `style="cursor:default"`}><td><div class="it">${thumb(p.image_url)}<div style="min-width:0"><b>${esc(p.name)}</b><span class="code">${esc(p.barcode || p.size || "")}</span>${fixTab === "todo" && p.fixed_low != null ? `<span class="small muted" style="display:block">Back again: lowest was ${money(p.fixed_low)} when you fixed it</span>` : ""}</div></div></td>
       <td class="you">${money(p.my_price)}${onSale(p.my_price, p.my_reg) ? `<span class="sale">SALE</span><span class="reg">Reg ${money(p.my_reg)}</span>` : ""}</td>
-      ${cols.map((c) => { const x = by[c.id]; return x ? `<td class="${+x.p === +p.low_price ? "low" : ""}" title="${esc(x.n || "")}${x.k === "name" ? " (matched by name)" : ""}${onSale(x.p, x.r) ? ` · on sale, regular ${money(x.r)}` : ""}">${money(x.p)}${x.k === "name" ? `<span class="approx">≈</span>` : ""}${onSale(x.p, x.r) ? `<span class="sale">SALE</span><span class="reg">Reg ${money(x.r)}</span>` : ""}</td>` : `<td class="na">—</td>`; }).join("")}
+      ${cols.map((c) => { const x = by[c.id]; if (x && x.x > 1 && x.r != null && x.e != null && +x.r < +x.p) x.r = Math.round(+x.r * x.x * 100) / 100; return x ? `<td class="${+x.p === +p.low_price ? "low" : ""}" title="${esc(x.n || "")}${x.k === "name" ? " (matched by name)" : ""}${onSale(x.p, x.r) ? ` · on sale, regular ${money(x.r)}` : ""}">${money(x.p)}${x.k === "name" ? `<span class="approx">≈</span>` : ""}${onSale(x.p, x.r) ? `<span class="sale">SALE</span><span class="reg">Reg ${money(x.r)}</span>` : ""}${x.x > 1 ? `<div class="small muted">${x.x} × ${money(x.e)}</div>` : ""}</td>` : `<td class="na">—</td>`; }).join("")}
       <td class="hi">${p.pct == null ? "—" : `${(+p.pct).toFixed(0)}%<div class="small muted">${money(p.diff)} less</div>`}${lowSale(p, by) ? `<div class="small muted">sale price</div>` : ""}</td>
       <td>${fixActs(p)}</td></tr>`;
   }).join("")}</tbody></table>`;
@@ -1767,12 +1770,12 @@ $("alSheet").onchange = async () => {
 };
 
 // ----- item page: every store is filled from today's collected price list, so nothing has to be refreshed by hand -----
-let listPrices = {}, listTimes = {}, itemState = null;
+let listPrices = {}, listTimes = {}, itemState = null, itemPack = 1;
 async function loadListPrices() {
-  listPrices = {}; itemState = null; if (!/^\d{6,14}$/.test(product?.barcode || "")) return; const pid = product.id;
-  const [lk, sy, stt] = await Promise.all([sb.rpc("pc_item_lookup", { p_area: areaId, p_code: product.barcode }), sb.from("pc_sync").select("store_id,last_done").in("store_id", areaStores().map((s) => s.id)), sb.rpc("pc_item_state", { p_area: areaId, p_code: product.barcode })]);
+  listPrices = {}; itemState = null; itemPack = 1; if (!/^\d{6,14}$/.test(product?.barcode || "")) return; const pid = product.id;
+  const [lk, sy, stt, pkk] = await Promise.all([sb.rpc("pc_item_lookup", { p_area: areaId, p_code: product.barcode }), sb.from("pc_sync").select("store_id,last_done").in("store_id", areaStores().map((s) => s.id)), sb.rpc("pc_item_state", { p_area: areaId, p_code: product.barcode }), sb.rpc("pc_item_pack", { p_area: areaId, p_code: product.barcode })]);
   if (product?.id !== pid) return;
-  itemState = stt.data || null;
+  itemState = stt.data || null; itemPack = +pkk.data > 1 ? +pkk.data : 1;
   listTimes = Object.fromEntries((sy.data || []).filter((y) => y.last_done).map((y) => [y.store_id, y.last_done]));
   for (const x of Array.isArray(lk.data) ? lk.data : []) listPrices[x.s] = x;
   // fill in the item's name, size and picture from the store lists so nothing has to be typed
@@ -2152,7 +2155,14 @@ async function checkStores(list, force = false, second = false) {
   if (redo.length) await checkStores(redo, false, true);
 }
 
-function rowsFor() { return onStores().map((s) => ({ s, p: prices[s.id] })); }
+// when my item is a case of N, a store that sells the single unit is shown as N of them, so prices are like for like
+function myShelf() { const ml = myListRow(); return product?.my_price != null ? +product.my_price : ml ? +(ml.r ?? ml.p) : null; }
+function packAdj(p) {
+  const n = itemPack, mine = myShelf();
+  if (!p || p.price == null || n < 2 || mine == null || +p.price * Math.sqrt(n) >= mine) return p;
+  return { ...p, price: Math.round(+p.price * n * 100) / 100, size: [`${n} × ${money(p.price)} each`, p.size].filter(Boolean).join(" · ") };
+}
+function rowsFor() { return onStores().map((s) => ({ s, p: packAdj(prices[s.id]) })); }
 function lowest() {
   const f = rowsFor().filter((r) => r.p?.price != null && r.p.match !== "possible");
   if (!f.length) return null;
@@ -2206,6 +2216,7 @@ function renderProduct() {
       <div class="in"><span>$</span><input id="myPrice" type="number" step="0.01" min="0" inputmode="decimal" value="${shelf != null ? shelf.toFixed(2) : ""}" placeholder="0.00"></div>
       ${!own && mlReg != null ? `<div class="small" style="opacity:.8">From your website's price list</div>` : ""}
       ${!own && mlSale != null ? `<div class="mysale">Your special price <b>${money(mlSale)}</b></div>` : ""}
+      <label class="packrow" for="packN">Sold as a case of <input id="packN" type="number" min="1" max="999" step="1" inputmode="numeric" value="${itemPack > 1 ? itemPack : ""}" placeholder="1"> ${itemPack > 1 && shelf != null ? `<span>= ${money(shelf / itemPack)} each</span>` : `<span>units</span>`}</label>
       <div class="verdict">${verdict}</div>
       ${L ? `<button class="btn sm" id="matchLow">Match lowest, ${money(L.min)}</button>` : ""}
     </div>`;
@@ -2233,6 +2244,15 @@ function renderProduct() {
   if (!typing) {
   $("editProd").onclick = openProdEdit;
   $("ignProd").onclick = toggleIgnoreProd;
+  $("packN").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
+  $("packN").onchange = async (e) => {
+    const n = Math.round(+e.target.value || 1);
+    if (n < 1 || n > 999) return toast("Enter how many units are in the case, 1 to 999.");
+    const { data, error } = await sb.rpc("pc_set_pack", { p_area: areaId, p_code: product.barcode, p_units: n });
+    if (error) return toast(error.message);
+    if (!data) return toast("This item isn't on your store's price list, so the case size can't be saved.");
+    itemPack = n > 1 ? n : 1; renderProduct(); toast(n > 1 ? `Saved: a case of ${n}. Stores selling singles are now shown as ${n} units.` : "Saved as a single item");
+  };
   $("delProd").onclick = async () => {
     if (!twoTap($("delProd"), "Tap again to delete")) return;
     const { error } = await sb.from("pc_products").delete().eq("id", product.id);
