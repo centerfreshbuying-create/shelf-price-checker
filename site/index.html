@@ -298,6 +298,48 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-variant-num
 .grid .it b{font-weight:650;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dotsm{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
 .dsync{margin-bottom:14px;overflow:hidden}
+.shophero{background:var(--pine);color:#fff;border-radius:22px;padding:26px 24px 20px;margin-bottom:18px}
+.shophero h1{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:34px;letter-spacing:-.03em;margin:0;line-height:1.05}
+.shophero p{margin:6px 0 14px;opacity:.82}
+.shopsearch{display:flex;gap:8px;max-width:680px}
+.shopsearch input{flex:1;min-width:0;border:0;border-radius:12px;padding:13px 16px;font:inherit;font-size:17px;background:#fff;color:#14201b}
+.shopsearch .btn.pri{background:var(--tag);border-color:var(--tag);color:var(--tag-ink);font-weight:800}
+.shopstores{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.stchip{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.stchip.on{background:#fff;color:#14201b;border-color:#fff}
+.shopbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.shopbar h2{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:22px;margin:0;flex:1;min-width:160px}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.scard{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px 12px;cursor:pointer;text-align:left}
+.scard:hover,.scard:focus-visible{border-color:var(--leaf);outline:none}
+.scard .simg .thumb{width:72px;height:72px}
+.scard .sbody b{font-weight:650;font-size:14.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sprice{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:4px}
+.sprice strong{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:22px;letter-spacing:-.02em}
+.swin{font-size:12.5px;font-weight:700;color:var(--leaf);white-space:nowrap}
+.sothers{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:3px}
+.sact{grid-column:1/-1;display:flex;justify-content:flex-end}
+.sbadge{position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-size:12px;font-weight:800;border-radius:8px;padding:2px 7px;z-index:1}
+.dealhead{display:flex;align-items:center;gap:10px;margin:0 0 8px}.dealhead h2{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:22px;margin:0;flex:1}
+.dealrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;margin-bottom:10px}
+.dcard{position:relative;flex:none;width:150px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.dcard .thumb{width:100%;height:92px}.dcard b{font-size:13px;font-weight:650;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
+.dcard strong{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:19px}
+.ihead{display:flex;gap:12px;align-items:center;margin-bottom:12px}.ihead .thumb{width:72px;height:72px;flex:none}
+.irow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.irow.best{background:var(--leaf-bg);margin:0 -10px;padding:10px;border-radius:12px;border-top:0}
+.irow .in,.crow .in{flex:1;min-width:0}.irow .in span,.crow .in span{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.irow .ip{text-align:right}.irow .ip strong{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:19px;display:block}.irow .ip span{font-size:12.5px;font-weight:700}
+.crow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}.crow:first-child{border-top:0}
+.crow .thumb{width:46px;height:46px;flex:none}.crow .sact{grid-column:auto}
+.bigsave span{font-size:13.5px;opacity:.85}
+.chbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chbar select,.chopts input:not([type=checkbox]){border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--field);color:var(--ink);font:inherit;font-size:14px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 12px}
+.wchk{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14.5px;cursor:pointer}
+.chopts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:14.5px}
+.small.hi{color:var(--red)}.small.lo{color:var(--leaf)}
+@media (max-width:600px){.shophero{padding:20px 16px;border-radius:16px}.shophero h1{font-size:27px}.shopgrid{grid-template-columns:1fr}}
 .grid th.sortable{cursor:pointer;user-select:none}
 .grid th.sortable:hover,.grid th.sortable.on{color:var(--ink)}
 .grid th.sortable.on{box-shadow:inset 0 -2px 0 var(--leaf)}
@@ -442,7 +484,11 @@ body:not(.is-admin) .admin-only{display:none!important}
     </form>
   </div>
   <nav class="nav" aria-label="Sections"><div class="navin" id="nav">
-    <button data-v="home" class="on">Dashboard</button>
+    <button data-v="shop" class="on">Shop</button>
+    <button data-v="deals">Deals</button>
+    <button data-v="cart">Cart <span class="n hidden" id="cartN"></span></button>
+    <button data-v="changes">Price changes</button>
+    <button data-v="home">Dashboard</button>
     <button data-v="daily">Who's cheaper</button>
     <button data-v="compare">Compare all</button>
     <button data-v="list">My list <span class="n hidden" id="listN"></span></button>
@@ -562,6 +608,67 @@ body:not(.is-admin) .admin-only{display:none!important}
       <div class="tools"><button class="btn pri" id="addUser">+ Add user</button></div>
     </div>
     <div class="card" id="userList" style="overflow:hidden"></div>
+  </section>
+
+  <!-- SHOP -->
+  <section id="shopView" class="hidden">
+    <div class="shophero">
+      <h1>Find the cheapest store</h1><p id="shopSub"></p>
+      <form id="shopForm" class="shopsearch"><input id="shopQ" type="search" placeholder="Search an item, a brand or a barcode" aria-label="Search items" autocomplete="off"><button class="btn pri">Search</button></form>
+      <div class="shopstores" id="shopStores" aria-label="Shop by store"></div>
+    </div>
+    <div id="shopDeals"></div>
+    <div class="shopbar"><h2 id="shopTitle">All items</h2>
+      <div class="seg" id="shopSort"><button data-s="match" class="on">Best match</button><button data-s="cheap">Cheapest</button><button data-s="deal">Biggest gap</button></div>
+      <div class="seg" id="shopMin"><button data-m="1" class="on">Any store</button><button data-m="2">2+ stores</button><button data-m="4">4+ stores</button></div>
+    </div>
+    <div class="shopgrid" id="shopGrid"></div>
+    <div id="shopMoreBox" style="text-align:center;margin:16px 0"></div>
+  </section>
+
+  <!-- CART -->
+  <section id="cartView" class="hidden">
+    <div class="pagehead">
+      <div><h1>Cart</h1><p>See which store is cheapest for the whole list.</p></div>
+      <div class="tools"><button class="btn" id="cartWa" disabled>Send on WhatsApp</button><button class="btn danger" id="cartClear" disabled>Empty cart</button></div>
+    </div>
+    <div class="listgrid">
+      <div class="card" id="cartItems" style="overflow:hidden"></div>
+      <aside>
+        <div id="cartTotals"></div>
+        <div class="card" style="margin-top:14px;overflow:hidden">
+          <div style="padding:14px 16px 10px"><h3 style="margin:0 0 8px">Saved shopping lists</h3>
+            <form id="cartSaveForm" style="display:flex;gap:8px"><input id="cartName" placeholder="Name this list, e.g. Shabbos" maxlength="80" aria-label="List name" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--field);color:var(--ink);font:inherit"><button class="btn pri" id="cartSave" disabled>Save</button></form></div>
+          <div id="cartLists"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- PRICE CHANGES -->
+  <section id="changesView" class="hidden">
+    <div class="pagehead">
+      <div><h1>Price changes</h1><p>Prices that went up or down at the stores you watch. <span id="chSum"></span></p></div>
+      <div class="tools"><button class="btn pri" id="chWa" disabled>Send on WhatsApp</button><button class="btn" id="chCopy" disabled>Copy</button></div>
+    </div>
+    <div class="chbar">
+      <div class="seg" id="chDays"><button data-d="1" class="on">Today</button><button data-d="7">7 days</button><button data-d="30">30 days</button></div>
+      <div class="seg" id="chDir"><button data-r="both" class="on">Up and down</button><button data-r="down">Went down</button><button data-r="up">Went up</button></div>
+      <select id="chStore" aria-label="Store"></select>
+    </div>
+    <div class="gridwrap" id="chGrid"></div>
+    <details class="card dsync" style="margin-top:16px" open><summary>Alert settings</summary>
+      <form id="chPrefsForm" style="padding:4px 16px 16px">
+        <p class="small muted" style="margin:0 0 8px">Stores to watch</p>
+        <div class="wgrid" id="chWatch"></div>
+        <div class="chopts">
+          <label>Only changes of at least <input id="chMin" type="number" min="0" max="90" value="5" style="width:64px"> %</label>
+          <label><input id="chMine" type="checkbox" checked> Only items my store sells</label>
+          <label>WhatsApp number to send to <input id="chPhone" inputmode="numeric" placeholder="17325551234" style="width:150px"></label>
+          <button class="btn pri admin-only">Save settings</button>
+        </div>
+      </form>
+    </details>
   </section>
 
   <!-- WHO'S CHEAPER -->
@@ -707,6 +814,7 @@ body:not(.is-admin) .admin-only{display:none!important}
   </form>
 </div></div>
 
+<div class="modal hidden" id="itemM" role="dialog" aria-modal="true"><div class="box" style="max-width:600px" id="itemBody"></div></div>
 <div class="modal hidden" id="mPassM" role="dialog" aria-modal="true"><div class="box">
   <h3>Change my password</h3>
   <form id="passForm">
@@ -834,8 +942,8 @@ function barcodeSvg(code) {
   for (let i = 0; i < 13; i++) { const n = +d[i]; for (let k = 0; k < 3; k++) { const w = 1 + ((n + k * 3) % 3); if ((n + k) % 2 === 0) r += `<rect x="${x}" width="${w}" height="26"/>`; x += w + 1; } }
   return `<svg viewBox="0 0 ${x} 26" preserveAspectRatio="none" width="148" height="26" fill="currentColor" aria-hidden="true">${r}</svg>`;
 }
-const NAV = { homeView: "home", compareView: "compare", dailyView: "daily", listView: "list", reportView: "report", setView: "settings", bulkView: "bulk", usersView: "users" };
-const VIEWS = ["homeView", "prodView", "setView", "compareView", "listView", "reportView", "bulkView", "usersView", "dailyView", "noView"];
+const NAV = { homeView: "home", compareView: "compare", dailyView: "daily", shopView: "shop", cartView: "cart", changesView: "changes", listView: "list", reportView: "report", setView: "settings", bulkView: "bulk", usersView: "users" };
+const VIEWS = ["homeView", "prodView", "setView", "compareView", "listView", "reportView", "bulkView", "usersView", "dailyView", "shopView", "cartView", "changesView", "noView"];
 function show(view) {
   for (const v of VIEWS) $(v).classList.toggle("hidden", v !== view);
   document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === NAV[view]));
@@ -845,6 +953,7 @@ function show(view) {
     const url = location.pathname + location.search + (st.bc ? "#" + st.bc : "");
     try { if (!cur || (cur.v === st.v && cur.bc === st.bc)) window.history.replaceState(st, "", url); else window.history.pushState(st, "", url); } catch {}
   }
+  if (view === "shopView" && typeof shopS !== "undefined" && shopS.sort === "deal") document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === "deals"));
   window.scrollTo(0, 0);
 }
 let navPop = false;
@@ -854,7 +963,7 @@ addEventListener("popstate", async (e) => {
   navPop = true;
   try {
     if (st.v === "prodView" && st.bc) await openBarcode(st.bc);
-    else await ({ homeView: goHome, compareView: goCompare, listView: goList, reportView: goReport, bulkView: goBulk, usersView: goUsers, dailyView: goDaily, setView: () => $("goSettings").onclick() }[st.v] || goHome)();
+    else await ({ homeView: goHome, compareView: goCompare, listView: goList, reportView: goReport, bulkView: goBulk, usersView: goUsers, dailyView: goDaily, shopView: () => goShop(), cartView: goCart, changesView: goChanges, setView: () => $("goSettings").onclick() }[st.v] || goHome)();
   } catch {} finally { navPop = false; }
 });
 function setHH() { document.documentElement.style.setProperty("--hh", $("hdr").offsetHeight + "px"); }
@@ -937,7 +1046,7 @@ async function boot() {
   await Promise.all([loadList(), loadAlerts()]);
   loadNotifs(); clearInterval(boot.t); boot.t = setInterval(loadNotifs, 60000);
   const hc = location.hash.match(/^#(\d{6,14})$/);
-  if (hc) openBarcode(hc[1]); else goHome();
+  if (hc) openBarcode(hc[1]); else goShop({});
 }
 addEventListener("hashchange", () => { if (navPop) return; const hc = location.hash.match(/^#(\d{6,14})$/); if (hc && hc[1] !== product?.barcode) openBarcode(hc[1]); });
 async function loadAll(strict) {
@@ -963,15 +1072,15 @@ $("areaSel").onchange = () => {
 };
 function refreshView() {
   const v = document.querySelector("#nav button.on")?.dataset.v || "home";
-  ({ home: goHome, compare: goCompare, daily: goDaily, list: goList, report: goReport, settings: () => $("goSettings").onclick(), bulk: goBulk, users: goUsers })[v]();
+  ({ home: goHome, compare: goCompare, daily: goDaily, shop: () => goShop({}), deals: () => goShop({ sort: "deal", min: 3 }), cart: goCart, changes: goChanges, list: goList, report: goReport, settings: () => $("goSettings").onclick(), bulk: goBulk, users: goUsers })[v]();
 }
 $("nav").onclick = (e) => {
   const b = e.target.closest("[data-v]"); if (!b) return;
-  ({ home: goHome, compare: goCompare, daily: goDaily, list: goList, report: goReport, settings: () => $("goSettings").onclick(), bulk: goBulk, users: goUsers })[b.dataset.v]();
+  ({ home: goHome, compare: goCompare, daily: goDaily, shop: () => goShop({}), deals: () => goShop({ sort: "deal", min: 3 }), cart: goCart, changes: goChanges, list: goList, report: goReport, settings: () => $("goSettings").onclick(), bulk: goBulk, users: goUsers })[b.dataset.v]();
 };
 
 // ================= home =================
-$("goHome").onclick = goHome;
+$("goHome").onclick = () => goShop({});
 $("goSettings").onclick = () => { if (!isAdmin) return; setAreaId = areaId; renderSettings(); show("setView"); };
 $("homeManage").onclick = $("goSettings").onclick;
 async function goHome() {
@@ -1129,6 +1238,228 @@ function drawReport() {
 }
 $("repSeg").onclick = (e) => { const b = e.target.closest("[data-f]"); if (!b) return; repFilter = b.dataset.f; document.querySelectorAll("#repSeg button").forEach((x) => x.classList.toggle("on", x === b)); drawReport(); };
 $("repGrid").onclick = (e) => { const r = e.target.closest("[data-bc]"); if (r) openBarcode(r.dataset.bc); };
+
+// ================= shop: search and browse every item at every store =================
+let shopS = { q: "", store: null, min: 1, sort: "match" }, shopRows = [], shopMore = false, shopSeq = 0, cart = new Map(), itemCache = new Map();
+const SHOP_PAGE = 48;
+const storeBy = (id) => stores.find((s) => s.id === id);
+const stDot = (id) => `<i class="dotsm" style="background:${safeColor(storeBy(id)?.color)}"></i>`;
+const stName = (id) => esc(storeBy(id)?.name || "Store");
+async function shopFetch(o, limit, off) {
+  const { data, error } = await sb.rpc("pc_shop", { p_area: areaId, p_q: o.q || null, p_store: o.store || null, p_min: o.min || 1, p_sort: o.sort || "match", p_limit: limit, p_offset: off || 0 });
+  if (error) throw new Error(error.message);
+  (data || []).forEach((i) => itemCache.set(i.gid, i));
+  return data || [];
+}
+async function goShop(o) {
+  product = null; show("shopView");
+  if (o) shopS = { q: "", store: null, min: 1, sort: "match", ...o };
+  $("shopQ").value = shopS.q;
+  const here = areaStores().filter((s) => s.enabled);
+  $("shopSub").textContent = here.length ? `Every item at ${here.length} ${areaName()} stores, side by side. The cheapest is marked.` : "This location has no stores yet.";
+  $("shopStores").innerHTML = here.map((s) => `<button class="stchip ${shopS.store === s.id ? "on" : ""}" data-st="${esc(s.id)}">${stDot(s.id)}${esc(s.name)}</button>`).join("");
+  document.querySelectorAll("#shopSort button").forEach((b) => b.classList.toggle("on", b.dataset.s === shopS.sort));
+  document.querySelectorAll("#shopMin button").forEach((b) => b.classList.toggle("on", +b.dataset.m === shopS.min));
+  loadCart().catch(() => {});
+  const plain = !shopS.q && !shopS.store && shopS.sort !== "deal";
+  $("shopDeals").innerHTML = "";
+  if (plain) shopFetch({ sort: "deal" }, 12, 0).then((d) => { if (d.length && !$("shopView").classList.contains("hidden")) $("shopDeals").innerHTML = `<div class="dealhead"><h2>Biggest price gaps today</h2><button class="btn sm" id="dealsAll">See all</button></div><div class="dealrow">${d.map(dealCard).join("")}</div>`; }).catch(() => {});
+  await loadShop(false);
+}
+async function loadShop(more) {
+  const seq = ++shopSeq;
+  $("shopTitle").textContent = shopS.sort === "deal" ? "Biggest price gaps" : shopS.q ? `Results for “${shopS.q}”` : shopS.store ? `Everything at ${storeBy(shopS.store)?.name || "this store"}` : "All items";
+  if (!more) $("shopGrid").innerHTML = `<div class="dnote">Loading…</div>`;
+  try {
+    const r = await shopFetch(shopS, SHOP_PAGE + 1, more ? shopRows.length : 0);
+    if (seq !== shopSeq) return;
+    shopMore = r.length > SHOP_PAGE; shopRows = (more ? shopRows : []).concat(r.slice(0, SHOP_PAGE));
+    drawShop();
+  } catch (e) { if (seq === shopSeq) $("shopGrid").innerHTML = `<div class="dnote">${esc(e.message)}</div>`; }
+}
+function addBtn(gid) { const q = cart.get(gid); return q ? `<div class="qty" data-qty="${esc(gid)}"><button data-d="-1" aria-label="One less">−</button><span>${q}</span><button data-d="1" aria-label="One more">+</button></div>` : `<button class="btn sm pri" data-add="${esc(gid)}">+ Add</button>`; }
+function shopCard(i) {
+  const st = Array.isArray(i.stores) ? i.stores : [], rest = st.slice(1, 4);
+  return `<article class="scard" data-gid="${esc(i.gid)}" tabindex="0">
+    ${i.n_stores >= 3 && i.pct >= 15 && i.pct <= 65 ? `<span class="sbadge">−${i.pct}%</span>` : ""}
+    <div class="simg">${thumb(i.image_url)}</div>
+    <div class="sbody"><b>${esc(i.name)}</b>${i.size ? `<span class="code">${esc(i.size)}</span>` : ""}
+      <div class="sprice"><strong>${money(i.low_price)}</strong><span class="swin">${stDot(i.low_store)}${stName(i.low_store)}${i.n_stores > 1 ? " · cheapest" : " only"}</span></div>
+      ${rest.length ? `<div class="sothers">${rest.map((x) => `<span>${stName(x.s)} ${money(x.p)}</span>`).join("")}${st.length > 4 ? `<span>+${st.length - 4} more</span>` : ""}</div>` : ""}
+    </div>
+    <div class="sact">${addBtn(i.gid)}</div></article>`;
+}
+function dealCard(i) { return `<button class="dcard" data-gid="${esc(i.gid)}"><span class="sbadge">−${i.pct}%</span>${thumb(i.image_url)}<b>${esc(i.name)}</b><strong>${money(i.low_price)}</strong><span class="swin">${stDot(i.low_store)}${stName(i.low_store)}</span></button>`; }
+function drawShop() {
+  $("shopGrid").innerHTML = shopRows.length ? shopRows.map(shopCard).join("") : `<div class="dnote">${shopS.q ? "Nothing found. Try fewer words, or a brand name." : "No price lists have been collected for this location yet. An admin can turn stores on under Who's cheaper."}</div>`;
+  $("shopMoreBox").innerHTML = shopMore ? `<button class="btn" id="shopMoreBtn">Show more</button>` : "";
+}
+$("shopForm").onsubmit = (e) => { e.preventDefault(); shopS.q = $("shopQ").value.trim().slice(0, 80); if (shopS.sort === "deal") shopS.sort = "match"; $("shopDeals").innerHTML = ""; loadShop(false); };
+$("shopQ").addEventListener("search", () => { if (!$("shopQ").value && shopS.q) { shopS.q = ""; goShop(); } });
+$("shopStores").onclick = (e) => { const b = e.target.closest("[data-st]"); if (!b) return; shopS.store = shopS.store === b.dataset.st ? null : b.dataset.st; goShop(); };
+$("shopSort").onclick = (e) => { const b = e.target.closest("[data-s]"); if (!b) return; shopS.sort = b.dataset.s; goShop(); };
+$("shopMin").onclick = (e) => { const b = e.target.closest("[data-m]"); if (!b) return; shopS.min = +b.dataset.m; goShop(); };
+$("shopMoreBox").onclick = (e) => { if (e.target.closest("#shopMoreBtn")) loadShop(true); };
+async function shopClick(e) {
+  if (e.target.closest("#dealsAll")) return goShop({ sort: "deal", min: 3 });
+  const a = e.target.closest("[data-add]"), q = e.target.closest("[data-qty]");
+  if (a) { e.stopPropagation(); return cartSet(a.dataset.add, 1); }
+  if (q) { e.stopPropagation(); const d = e.target.closest("[data-d]"); if (d) cartSet(q.dataset.qty, (cart.get(q.dataset.qty) || 0) + +d.dataset.d); return; }
+  const c = e.target.closest("[data-gid]"); if (c) openItem(c.dataset.gid);
+}
+$("shopGrid").onclick = shopClick; $("shopDeals").onclick = shopClick;
+$("shopGrid").onkeydown = (e) => { if (e.key === "Enter" && e.target.matches(".scard")) openItem(e.target.dataset.gid); };
+
+// one item, every store
+function openItem(gid) {
+  const i = itemCache.get(gid); if (!i) return;
+  const st = Array.isArray(i.stores) ? i.stores : [], low = +i.low_price;
+  $("itemBody").innerHTML = `<div class="ihead">${thumb(i.image_url)}<div style="min-width:0"><h3 style="margin:0">${esc(i.name)}</h3><span class="code">${esc([i.size, i.barcode].filter(Boolean).join(" · "))}</span></div></div>
+    <div class="irows">${st.map((x, k) => { const s = storeBy(x.s), u = safeUrl(x.u); return `<div class="irow ${k === 0 ? "best" : ""}">${stDot(x.s)}<div class="in"><b>${stName(x.s)}${s?.is_mine ? ` <span class="pill auto" style="font-size:12px">My store</span>` : ""}</b><span>${esc(x.n || "")}</span></div>
+      <div class="ip"><strong>${money(x.p)}</strong>${k === 0 ? (st.length > 1 ? `<span class="lo">Cheapest</span>` : "") : `<span class="hi">+${money(+x.p - low)}</span>`}</div>${u ? `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Store site</a>` : ""}</div>`; }).join("")}</div>
+    <p class="small muted" style="margin:10px 0 0">${st.length} of ${areaStores().filter((s) => s.enabled).length} stores carry this${st.length > 1 ? `. Buying at the cheapest saves ${money(+st[st.length - 1].p - low)} against the most expensive.` : "."}</p>
+    <div class="mfoot" style="margin-top:14px">${/^\d{6,14}$/.test(i.barcode || "") ? `<button class="btn" id="itemLive" data-bc="${esc(i.barcode)}">Check live prices now</button>` : ""}<span id="itemAdd">${addBtn(i.gid)}</span><button class="btn" data-close>Close</button></div>`;
+  $("itemM").dataset.gid = gid; openM("itemM");
+}
+$("itemBody").onclick = (e) => {
+  const gid = $("itemM").dataset.gid, l = e.target.closest("#itemLive"), a = e.target.closest("[data-add]"), d = e.target.closest("[data-d]");
+  if (l) { closeM($("itemBody")); return openBarcode(l.dataset.bc); }
+  if (a) cartSet(gid, 1); else if (d) cartSet(gid, (cart.get(gid) || 0) + +d.dataset.d);
+};
+
+// ----- cart and saved shopping lists -----
+async function loadCart() {
+  const { data, error } = await sb.from("pc_cart").select("gid,qty").eq("area_id", areaId).order("added_at");
+  if (error) throw new Error(error.message);
+  cart = new Map((data || []).map((r) => [r.gid, r.qty])); cartBadge();
+}
+function cartBadge() { const n = [...cart.values()].reduce((a, b) => a + b, 0); $("cartN").textContent = n; $("cartN").classList.toggle("hidden", !n); }
+async function cartSet(gid, qty) {
+  qty = Math.max(0, Math.min(999, qty | 0));
+  const res = qty ? await sb.from("pc_cart").upsert({ area_id: areaId, gid, qty }, { onConflict: "user_id,area_id,gid" }) : await sb.from("pc_cart").delete().eq("area_id", areaId).eq("gid", gid);
+  if (res.error) return toast(res.error.message);
+  if (qty) cart.set(gid, qty); else cart.delete(gid);
+  cartBadge();
+  document.querySelectorAll(`[data-gid="${CSS.escape(gid)}"] .sact`).forEach((el) => (el.innerHTML = addBtn(gid)));
+  if ($("itemM").dataset.gid === gid && $("itemAdd")) $("itemAdd").innerHTML = addBtn(gid);
+  if (!$("cartView").classList.contains("hidden")) drawCart();
+}
+async function cartItems() {
+  const need = [...cart.keys()].filter((g) => !itemCache.has(g));
+  for (let k = 0; k < need.length; k += 100) { const { data } = await sb.from("pc_item").select("*").eq("area_id", areaId).in("gid", need.slice(k, k + 100)); (data || []).forEach((i) => itemCache.set(i.gid, i)); }
+  return [...cart.entries()].map(([gid, qty]) => ({ gid, qty, i: itemCache.get(gid) }));
+}
+async function goCart() { product = null; show("cartView"); $("cartItems").innerHTML = `<div class="dnote">Loading…</div>`; try { await loadCart(); await drawCart(); await loadLists(); } catch (e) { $("cartItems").innerHTML = `<div class="dnote">${esc(e.message)}</div>`; } }
+function cartMath(rows) {
+  const live = rows.filter((r) => r.i), here = areaStores().filter((s) => s.enabled);
+  const per = here.map((s) => { let total = 0, have = 0; for (const r of live) { const x = (r.i.stores || []).find((y) => y.s === s.id); if (x) { total += +x.p * r.qty; have++; } } return { s, total, have, miss: live.length - have }; })
+    .filter((p) => p.have).sort((a, b) => a.miss - b.miss || a.total - b.total);
+  return { live, per, split: live.reduce((a, r) => a + +r.i.low_price * r.qty, 0) };
+}
+async function drawCart() {
+  const rows = await cartItems(), { live, per, split } = cartMath(rows);
+  $("cartItems").innerHTML = rows.length ? rows.map((r) => r.i ? `<div class="crow" data-gid="${esc(r.gid)}">${thumb(r.i.image_url)}<div class="in"><b>${esc(r.i.name)}</b><span>${esc(r.i.size || "")} · cheapest ${money(r.i.low_price)} at ${stName(r.i.low_store)}</span></div><div class="sact">${addBtn(r.gid)}</div><button class="btn sm danger" data-rm="${esc(r.gid)}" aria-label="Remove">✕</button></div>`
+    : `<div class="crow"><div class="in"><b>Item no longer listed</b><span>No store has it right now.</span></div><button class="btn sm danger" data-rm="${esc(r.gid)}">✕</button></div>`).join("") : `<div class="dnote">Your cart is empty. Add items from the Shop page to see which store is cheapest for the whole list.</div>`;
+  const best = per[0];
+  $("cartTotals").innerHTML = live.length ? `<div class="bigsave"><span>Cheapest way, buying each item where it costs least</span><b>${money(split)}</b></div>
+    <div class="card" style="padding:14px 16px"><h3 style="margin:0 0 6px">If you buy it all at one store</h3>${per.map((p, k) => `<div class="storetot ${k === 0 ? "best" : ""}">${stDot(p.s.id)}<div><div style="font-weight:650">${esc(p.s.name)}</div><div class="small muted">${p.miss ? `missing ${p.miss} of ${live.length} items` : "has everything"}${p === best ? "" : best && !p.miss && !best.miss ? ` · ${money(p.total - best.total)} more` : ""}</div></div><b>${money(p.total)}</b></div>`).join("")}</div>` : "";
+  ["cartSave", "cartWa", "cartClear"].forEach((id) => ($(id).disabled = !rows.length));
+}
+$("cartItems").onclick = (e) => {
+  const rm = e.target.closest("[data-rm]"), q = e.target.closest("[data-qty]"), d = e.target.closest("[data-d]"), c = e.target.closest("[data-gid]");
+  if (rm) return cartSet(rm.dataset.rm, 0);
+  if (q && d) return cartSet(q.dataset.qty, (cart.get(q.dataset.qty) || 0) + +d.dataset.d);
+  if (c && !e.target.closest("button")) openItem(c.dataset.gid);
+};
+$("cartClear").onclick = async () => { if (!twoTap($("cartClear"), "Tap again to empty the cart")) return; const { error } = await sb.from("pc_cart").delete().eq("area_id", areaId); if (error) return toast(error.message); cart.clear(); cartBadge(); drawCart(); };
+async function cartText() {
+  const { live, per, split } = cartMath(await cartItems());
+  return [`Shopping list · ${areaName()}`, ...live.map((r) => `• ${r.qty > 1 ? r.qty + " × " : ""}${r.i.name}${r.i.size ? " (" + r.i.size + ")" : ""}: ${money(r.i.low_price)} at ${storeBy(r.i.low_store)?.name || "store"}`), "", `Cheapest split across stores: ${money(split)}`, ...per.slice(0, 3).map((p) => `All at ${p.s.name}: ${money(p.total)}${p.miss ? ` (missing ${p.miss})` : ""}`)].join("\n");
+}
+$("cartWa").onclick = async () => { window.open("https://wa.me/?text=" + encodeURIComponent(await cartText()), "_blank", "noopener"); };
+let shopLists = [];
+async function loadLists() {
+  const { data } = await sb.from("pc_shoplists").select("id,name,items,created_at").eq("area_id", areaId).order("created_at", { ascending: false }).limit(40);
+  shopLists = data || [];
+  $("cartLists").innerHTML = shopLists.length ? shopLists.map((l) => `<div class="dstore"><div class="dn"><b>${esc(l.name)}</b><span>${(l.items || []).length} items · ${new Date(l.created_at).toLocaleDateString()}</span></div><button class="btn sm" data-load="${esc(l.id)}">Load</button><button class="btn sm danger" data-dl="${esc(l.id)}">Delete</button></div>`).join("") : `<div class="dnote" style="padding:14px">No saved lists yet.</div>`;
+}
+$("cartSaveForm").onsubmit = async (e) => {
+  e.preventDefault(); const name = $("cartName").value.trim().slice(0, 80); if (!name) return toast("Give the list a name"); if (!cart.size) return toast("The cart is empty");
+  const row = { area_id: areaId, name, items: [...cart.entries()].map(([g, q]) => ({ g, q })) }, old = shopLists.find((l) => l.name.toLowerCase() === name.toLowerCase());
+  const res = old ? await sb.from("pc_shoplists").update({ items: row.items }).eq("id", old.id) : await sb.from("pc_shoplists").insert(row);
+  if (res.error) return toast(res.error.message);
+  $("cartName").value = ""; toast(old ? "List updated" : "List saved"); loadLists();
+};
+$("cartLists").onclick = async (e) => {
+  const lo = e.target.closest("[data-load]"), dl = e.target.closest("[data-dl]");
+  if (lo) {
+    const l = shopLists.find((x) => x.id === lo.dataset.load); if (!l) return;
+    if (cart.size && !twoTap(lo, "Tap again: replaces your cart")) return;
+    await sb.from("pc_cart").delete().eq("area_id", areaId);
+    const rows = (l.items || []).filter((x) => x && typeof x.g === "string").slice(0, 500).map((x) => ({ area_id: areaId, gid: x.g, qty: Math.max(1, Math.min(999, x.q | 0 || 1)) }));
+    if (rows.length) { const { error } = await sb.from("pc_cart").insert(rows); if (error) return toast(error.message); }
+    toast(`Loaded “${l.name}”`); goCart();
+  } else if (dl) { if (!twoTap(dl, "Tap again to delete")) return; const { error } = await sb.from("pc_shoplists").delete().eq("id", dl.dataset.dl); if (error) return toast(error.message); loadLists(); }
+};
+
+// ================= price changes at the stores I watch =================
+let chS = { days: 1, dir: "both", store: null }, chRows = [], chPrefs = { min_pct: 5, direction: "both", mine_only: true, wa_phone: null };
+async function goChanges() {
+  product = null; show("changesView");
+  const { data: p } = await sb.from("pc_alert_prefs").select("*").maybeSingle(); if (p) chPrefs = p;
+  const here = areaStores().filter((s) => s.enabled && !s.is_mine), watched = here.filter((s) => s.watch);
+  $("chStore").innerHTML = `<option value="">All watched stores (${watched.length})</option>` + here.map((s) => `<option value="${esc(s.id)}" ${chS.store === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("");
+  $("chMine").checked = !!chPrefs.mine_only; $("chMin").value = chPrefs.min_pct;
+  document.querySelectorAll("#chDays button").forEach((b) => b.classList.toggle("on", +b.dataset.d === chS.days));
+  document.querySelectorAll("#chDir button").forEach((b) => b.classList.toggle("on", b.dataset.r === chS.dir));
+  $("chWatch").innerHTML = here.map((s) => `<label class="wchk"><input type="checkbox" data-w="${esc(s.id)}" ${s.watch ? "checked" : ""} ${isAdmin ? "" : "disabled"}>${stDot(s.id)}${esc(s.name)}</label>`).join("") || `<span class="muted">No other stores in this location.</span>`;
+  $("chPhone").value = chPrefs.wa_phone || "";
+  await loadChanges();
+}
+async function loadChanges() {
+  $("chGrid").innerHTML = `<div class="dnote">Loading…</div>`;
+  const { data, error } = await sb.rpc("pc_changes_list", { p_area: areaId, p_days: chS.days, p_dir: chS.dir, p_mine: $("chMine").checked, p_store: chS.store || null, p_min: Math.max(0, +$("chMin").value || 0), p_limit: 300 });
+  if (error) { $("chGrid").innerHTML = `<div class="dnote">${esc(error.message)}</div>`; return; }
+  chRows = data || [];
+  const down = chRows.filter((r) => +r.pct < 0).length;
+  $("chSum").textContent = chRows.length ? `${chRows.length} price changes: ${down} went down, ${chRows.length - down} went up.` : "";
+  const anyWatch = areaStores().some((s) => s.watch);
+  $("chGrid").innerHTML = chRows.length ? `<table class="grid"><thead><tr><th>Item</th><th>Store</th><th>Was</th><th>Now</th><th>Change</th><th>Your price</th><th>When</th></tr></thead><tbody>${chRows.map((r) => {
+    const dn = +r.pct < 0, mine = r.my_price != null ? +r.my_price : null;
+    return `<tr ${/^\d{6,14}$/.test(r.my_barcode || "") ? `data-bc="${esc(r.my_barcode)}"` : `style="cursor:default"`}><td><div class="it"><div style="min-width:0"><b>${esc(r.name)}</b><span class="code">${esc(r.size || "")}</span></div></div></td>
+      <td style="text-align:left">${stDot(r.store_id)}${stName(r.store_id)}</td><td class="you">${money(r.old_price)}</td><td><b>${money(r.new_price)}</b></td>
+      <td class="${dn ? "lo" : "hi"}">${dn ? "▼" : "▲"} ${Math.abs(+r.pct).toFixed(0)}%<div class="small muted">${dn ? "-" : "+"}${money(Math.abs(+r.new_price - +r.old_price))}</div></td>
+      <td>${mine == null ? "—" : `${money(mine)}${mine > +r.new_price ? `<div class="small hi">they're ${money(mine - +r.new_price)} under you</div>` : mine < +r.new_price ? `<div class="small lo">you're ${money(+r.new_price - mine)} under</div>` : `<div class="small muted">same</div>`}`}</td>
+      <td class="small muted">${ago(r.changed_at)}</td></tr>`; }).join("")}</tbody></table>`
+    : `<div class="dnote">${!chS.store && !anyWatch ? "No stores are being watched yet. Tick the stores to watch under “Alert settings” below." : "No price changes in this period. Changes are picked up each time a store's price list updates."}</div>`;
+  $("chWa").disabled = $("chCopy").disabled = !chRows.length;
+}
+function changesText() {
+  const top = chRows.slice(0, 30);
+  return [`Price changes · ${areaName()} · ${chS.days === 1 ? "today" : "last " + chS.days + " days"}`, ...top.map((r) => `${+r.pct < 0 ? "🔻" : "🔺"} ${storeBy(r.store_id)?.name || "Store"}: ${r.name}${r.size ? " (" + r.size + ")" : ""} ${money(r.old_price)} → ${money(r.new_price)} (${+r.pct > 0 ? "+" : ""}${(+r.pct).toFixed(0)}%)${r.my_price != null ? ` · ours ${money(r.my_price)}` : ""}`), chRows.length > 30 ? `…and ${chRows.length - 30} more in the Price Checker` : ""].filter(Boolean).join("\n");
+}
+$("chWa").onclick = () => window.open(`https://wa.me/${/^\d{8,15}$/.test(chPrefs.wa_phone || "") ? chPrefs.wa_phone : ""}?text=` + encodeURIComponent(changesText()), "_blank", "noopener");
+$("chCopy").onclick = async () => { try { await navigator.clipboard.writeText(changesText()); toast("Copied"); } catch { toast("Couldn't copy"); } };
+$("chDays").onclick = (e) => { const b = e.target.closest("[data-d]"); if (!b) return; chS.days = +b.dataset.d; document.querySelectorAll("#chDays button").forEach((x) => x.classList.toggle("on", x === b)); loadChanges(); };
+$("chDir").onclick = (e) => { const b = e.target.closest("[data-r]"); if (!b) return; chS.dir = b.dataset.r; document.querySelectorAll("#chDir button").forEach((x) => x.classList.toggle("on", x === b)); loadChanges(); };
+$("chStore").onchange = () => { chS.store = $("chStore").value || null; loadChanges(); };
+$("chMine").onchange = loadChanges; $("chMin").onchange = loadChanges;
+$("chGrid").onclick = (e) => { const r = e.target.closest("[data-bc]"); if (r) openBarcode(r.dataset.bc); };
+$("chWatch").onchange = async (e) => {
+  const c = e.target.closest("[data-w]"); if (!c || !isAdmin) return;
+  const { error } = await sb.from("pc_stores").update({ watch: c.checked }).eq("id", c.dataset.w); if (error) { c.checked = !c.checked; return toast(error.message); }
+  const s = storeBy(c.dataset.w); if (s) s.watch = c.checked; toast(c.checked ? `Watching ${s?.name || "store"}` : "Stopped watching"); goChanges();
+};
+$("chPrefsForm").onsubmit = async (e) => {
+  e.preventDefault(); if (!isAdmin) return toast("Only an admin can change this.");
+  const phone = $("chPhone").value.replace(/\D/g, "");
+  if (phone && !/^\d{8,15}$/.test(phone)) return toast("Type the WhatsApp number with country code, digits only (for example 17325551234).");
+  const row = { min_pct: Math.max(0, Math.min(90, +$("chMin").value | 0)), mine_only: $("chMine").checked, direction: chS.dir, wa_phone: phone || null };
+  const { data: ex } = await sb.from("pc_alert_prefs").select("owner").maybeSingle();
+  const res = ex ? await sb.from("pc_alert_prefs").update(row).eq("owner", ex.owner) : await sb.from("pc_alert_prefs").insert(row);
+  if (res.error) return toast(res.error.message);
+  chPrefs = { ...chPrefs, ...row }; toast("Saved");
+};
 
 // ================= who's cheaper (daily full-list comparison) =================
 let dailyF = "higher", dailyQ = "", dailyRows = [], dailyMore = false, dailySync = [], dailyTimer = null, dailySort = null;
