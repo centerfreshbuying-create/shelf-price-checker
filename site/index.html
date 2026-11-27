@@ -375,7 +375,14 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-variant-num
 .approx{color:var(--muted);font-weight:600;margin-left:3px}
 .sale{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:6px;background:#fde68a;color:#7a4b00;font-size:11px;font-weight:800;letter-spacing:.02em;vertical-align:1px}
 .reg{display:block;font-size:11.5px;color:var(--muted);font-weight:600;text-decoration:line-through}
-.fixacts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fixacts{display:flex;gap:5px;align-items:center;flex-wrap:nowrap;justify-content:flex-end}
+.fixacts .btn.sm{padding:4px 8px;font-size:12.5px}
+.fixacts .fixck{padding:4px 8px;gap:6px;font-size:13px}
+.fixacts .fixck input{width:17px;height:17px}
+#fixGrid .grid th,#fixGrid .grid td{padding:7px 9px;font-size:14px}
+#fixGrid .grid td:first-child{max-width:260px}
+#fixGrid .thumb{width:34px;height:34px}
+#fixGrid .reg{font-size:11px}
 /* list */
 .listgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
 .qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -770,6 +777,7 @@ body:not(.is-admin) .admin-only{display:none!important}
       <div><h1>To fix</h1><p id="fixSub">Items where another store is much cheaper than you. Tick Fixed when you've dealt with one.</p></div>
       <div class="tools"><label class="small muted" for="fixPct" style="font-weight:600">Show when a store is cheaper by at least</label>
         <select id="fixPct" class="btn" aria-label="Minimum difference"></select>
+        <select id="fixCat" class="btn" aria-label="Category"><option value="">All categories</option></select>
         <input id="fixQ" type="search" placeholder="Search item or barcode" aria-label="Search items"></div>
     </div>
     <div class="seg" id="fixSeg" style="margin-bottom:12px"><button data-t="todo" class="on">To fix</button><button data-t="fixed">Fixed</button><button data-t="ignored">Ignored</button><button data-t="deleted">Deleted</button></div>
@@ -1595,10 +1603,19 @@ async function goFix() {
   $("fixPct").innerHTML = FIX_PCTS.map((v) => `<option value="${v}"${v === fixMin() ? " selected" : ""}>${v}%</option>`).join("");
   $("fixQ").value = fixQ;
   $("fixGrid").innerHTML = `<div class="dnote">Loading…</div>`;
+  loadFixCats();
   try { if (!dailySync.length) await loadDailySync(); await loadFix(false); } catch (e) { $("fixGrid").innerHTML = `<div class="dnote">${esc(e.message)}</div>`; }
 }
+let fixCat = "";
+async function loadFixCats() {
+  const { data } = await sb.rpc("pc_fix_cats", { p_area: areaId, p_min_pct: fixMin() });
+  const cats = Array.isArray(data) ? data : [];
+  if (fixCat && !cats.some((c) => c.c === fixCat)) cats.push({ c: fixCat, n: 0 });
+  $("fixCat").innerHTML = `<option value="">All categories</option>` + cats.map((c) => `<option value="${esc(c.c)}"${c.c === fixCat ? " selected" : ""}>${esc(c.c)} (${c.n})</option>`).join("");
+}
+$("fixCat").onchange = (e) => { fixCat = e.target.value.replace(/#/g, ""); $("fixGrid").style.opacity = ".5"; loadFix(false).catch((er) => toast(er.message)).finally(() => { $("fixGrid").style.opacity = ""; }); };
 async function loadFix(more) {
-  const { data, error } = await sb.rpc("pc_fix_list", { p_area: areaId, p_min_pct: fixMin(), p_tab: fixTab, p_q: fixQ.trim().slice(0, 60), p_limit: 101, p_offset: more ? fixRows.length : 0 });
+  const { data, error } = await sb.rpc("pc_fix_list", { p_area: areaId, p_min_pct: fixMin(), p_tab: fixTab, p_q: (fixCat ? `#${fixCat}#` : "") + fixQ.trim().slice(0, 60), p_limit: 101, p_offset: more ? fixRows.length : 0 });
   if (error) throw new Error(error.message);
   const r = data?.rows || []; fixN = data || {};
   fixMore = r.length > 100; fixRows = (more ? fixRows : []).concat(r.slice(0, 100));
@@ -1631,7 +1648,7 @@ function drawFix() {
     return `<tr ${/^\d{6,14}$/.test(p.barcode || "") ? `data-bc="${esc(p.barcode)}"` : `style="cursor:default"`}><td><div class="it">${thumb(p.image_url)}<div style="min-width:0"><b>${esc(p.name)}</b><span class="code">${esc(p.barcode || p.size || "")}</span>${fixTab === "todo" && p.fixed_low != null ? `<span class="small muted" style="display:block">Back again: lowest was ${money(p.fixed_low)} when you fixed it</span>` : ""}</div></div></td>
       <td class="you">${money(p.my_price)}${onSale(p.my_price, p.my_reg) ? `<span class="sale">SALE</span><span class="reg">Reg ${money(p.my_reg)}</span>` : ""}</td>
       ${cols.map((c) => { const x = by[c.id]; if (x && x.x > 1 && x.r != null && x.e != null && +x.r < +x.p) x.r = Math.round(+x.r * x.x * 100) / 100; return x ? `<td class="${+x.p === +p.low_price ? "low" : ""}" title="${esc(x.n || "")}${x.k === "name" ? " (matched by name)" : ""}${onSale(x.p, x.r) ? ` · on sale, regular ${money(x.r)}` : ""}">${money(x.p)}${x.k === "name" ? `<span class="approx">≈</span>` : ""}${onSale(x.p, x.r) ? `<span class="sale">SALE</span><span class="reg">Reg ${money(x.r)}</span>` : ""}${x.x > 1 ? `<div class="small muted">${x.x} × ${money(x.e)}</div>` : ""}</td>` : `<td class="na">—</td>`; }).join("")}
-      <td class="hi">${p.pct == null ? "—" : `${(+p.pct).toFixed(0)}%<div class="small muted">${money(p.diff)} less</div>`}${lowSale(p, by) ? `<div class="small muted">sale price</div>` : ""}</td>
+      <td class="hi">${p.pct == null ? "—" : `${(+p.pct).toFixed(0)}%<div class="small muted">${money(p.diff)} less${lowSale(p, by) ? " · sale" : ""}</div>`}</td>
       <td>${fixActs(p)}</td></tr>`;
   }).join("")}</tbody></table>`;
   $("fixMoreBox").innerHTML = fixMore ? `<button class="btn" id="fixMoreBtn">Show 100 more</button>` : "";
@@ -1668,7 +1685,7 @@ $("fixGrid").onclick = async (e) => {
   const r = e.target.closest("[data-bc]"); if (r) openBarcode(r.dataset.bc);
 };
 $("fixSeg").onclick = (e) => { const b = e.target.closest("button[data-t]"); if (!b) return; fixTab = b.dataset.t; $("fixGrid").style.opacity = ".5"; loadFix(false).catch((er) => toast(er.message)).finally(() => { $("fixGrid").style.opacity = ""; }); };
-$("fixPct").onchange = (e) => { try { localStorage.setItem("pcFixPct", e.target.value); } catch {} loadFix(false).catch((er) => toast(er.message)); };
+$("fixPct").onchange = (e) => { try { localStorage.setItem("pcFixPct", e.target.value); } catch {} loadFixCats(); loadFix(false).catch((er) => toast(er.message)); };
 let fixQT; $("fixQ").oninput = (e) => { fixQ = e.target.value; clearTimeout(fixQT); fixQT = setTimeout(() => loadFix(false).catch((er) => toast(er.message)), 300); };
 $("fixMoreBox").onclick = (e) => { if (e.target.closest("#fixMoreBtn")) loadFix(true).catch((er) => toast(er.message)); };
 
