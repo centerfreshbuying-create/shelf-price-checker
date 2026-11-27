@@ -298,6 +298,8 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-variant-num
 .grid .it b{font-weight:650;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dotsm{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
 .dsync{margin-bottom:14px;overflow:hidden}
+.schedtot{background:var(--amber-bg);color:var(--amber);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.pagehead select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--field);color:var(--ink);font:inherit}
 .h2s{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:21px;margin:22px 0 10px}
 .tools2{display:flex;gap:8px;flex-wrap:wrap}
 .hubgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
@@ -639,10 +641,20 @@ body:not(.is-admin) .admin-only{display:none!important}
     <div class="pagehead"><div><h1>Settings</h1><p>Everything you set up once.</p></div></div>
     <div class="hubgrid">
       <button class="hubcard" data-go="alertset"><b>Alerts</b><span>Who gets alerts on WhatsApp, which stores and items to watch, and what counts as a change.</span></button>
-      <button class="hubcard" data-go="daily"><b>Stores and daily update</b><span>Which stores are collected, how often, and which store is yours.</span></button>
+      <button class="hubcard" data-go="schedule"><b>How often prices are checked</b><span>Set each store to every day, every few days, weekly or off, and see what it costs in Firecrawl credits.</span></button>
+      <button class="hubcard" data-go="daily"><b>My store</b><span>Choose which store is yours and see each store's status on the Who's cheaper page.</span></button>
       <button class="hubcard admin-only" data-go="settings"><b>Areas &amp; stores</b><span>Add or edit locations and the store websites in each one.</span></button>
       <button class="hubcard admin-only" data-go="users"><b>Users</b><span>Add people and choose which locations they can see.</span></button>
     </div>
+  </section>
+
+  <!-- CHECK SCHEDULE -->
+  <section id="schedView" class="hidden">
+    <div class="pagehead"><div><h1>How often prices are checked</h1><p>Each store's prices are collected by themselves on the schedule you choose here.</p></div>
+      <div class="tools admin-only"><select id="schedWho" aria-label="Which stores"><option value="paid">Stores that use credits</option><option value="all">All stores</option></select>
+        <select id="schedAll" aria-label="Set them all to"><option value="">Set them all to…</option><option value="1">Every day</option><option value="2">Every 2 days</option><option value="3">Every 3 days</option><option value="7">Once a week</option><option value="14">Every 2 weeks</option><option value="30">Once a month</option><option value="0">Off</option></select></div></div>
+    <p id="schedTotal" class="schedtot"></p>
+    <div class="card" id="schedList" style="overflow:hidden"></div>
   </section>
 
   <!-- MY SPECIALS -->
@@ -1012,8 +1024,8 @@ function barcodeSvg(code) {
   for (let i = 0; i < 13; i++) { const n = +d[i]; for (let k = 0; k < 3; k++) { const w = 1 + ((n + k * 3) % 3); if ((n + k) % 2 === 0) r += `<rect x="${x}" width="${w}" height="26"/>`; x += w + 1; } }
   return `<svg viewBox="0 0 ${x} 26" preserveAspectRatio="none" width="148" height="26" fill="currentColor" aria-hidden="true">${r}</svg>`;
 }
-const NAV = { homeView: "home", compareView: "compare", dailyView: "daily", shopView: "shop", cartView: "shop", changesView: "changes", startView: "start", specialsView: "specials", hubView: "hub", alertsView: "hub", listView: "list", reportView: "report", setView: "hub", bulkView: "bulk", usersView: "hub" };
-const VIEWS = ["homeView", "prodView", "setView", "compareView", "listView", "reportView", "bulkView", "usersView", "dailyView", "shopView", "cartView", "changesView", "startView", "specialsView", "hubView", "alertsView", "noView"];
+const NAV = { homeView: "home", compareView: "compare", dailyView: "daily", shopView: "shop", cartView: "shop", changesView: "changes", startView: "start", specialsView: "specials", hubView: "hub", alertsView: "hub", schedView: "hub", listView: "list", reportView: "report", setView: "hub", bulkView: "bulk", usersView: "hub" };
+const VIEWS = ["homeView", "prodView", "setView", "compareView", "listView", "reportView", "bulkView", "usersView", "dailyView", "shopView", "cartView", "changesView", "startView", "specialsView", "hubView", "alertsView", "schedView", "noView"];
 function show(view) {
   for (const v of VIEWS) $(v).classList.toggle("hidden", v !== view);
   document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === NAV[view]));
@@ -1027,14 +1039,14 @@ function show(view) {
 }
 let navPop = false;
 const GO = { start: () => goStart(), home: () => goHome(), compare: () => goCompare(), daily: () => goDaily(), shop: () => goShop({}), deals: () => goShop({ sort: "deal", min: 3 }), cart: () => goCart(), changes: () => goChanges(), specials: () => goSpecials(),
-  list: () => goList(), report: () => goReport(), settings: () => $("goSettings").onclick(), bulk: () => goBulk(), users: () => goUsers(), hub: () => goHub(), alertset: () => goAlertSet() };
+  list: () => goList(), report: () => goReport(), settings: () => $("goSettings").onclick(), bulk: () => goBulk(), users: () => goUsers(), hub: () => goHub(), alertset: () => goAlertSet(), schedule: () => goSchedule() };
 addEventListener("popstate", async (e) => {
   const st = e.state; if (!st || !st.v || !user) return;
   document.querySelectorAll(".modal:not(.hidden)").forEach((m) => m.classList.add("hidden"));
   navPop = true;
   try {
     if (st.v === "prodView" && st.bc) await openBarcode(st.bc);
-    else await ({ homeView: goHome, compareView: goCompare, listView: goList, reportView: goReport, bulkView: goBulk, usersView: goUsers, dailyView: goDaily, shopView: () => goShop(), cartView: goCart, changesView: goChanges, startView: goStart, specialsView: goSpecials, hubView: goHub, alertsView: goAlertSet, setView: () => $("goSettings").onclick() }[st.v] || goHome)();
+    else await ({ homeView: goHome, compareView: goCompare, listView: goList, reportView: goReport, bulkView: goBulk, usersView: goUsers, dailyView: goDaily, shopView: () => goShop(), cartView: goCart, changesView: goChanges, startView: goStart, specialsView: goSpecials, hubView: goHub, alertsView: goAlertSet, schedView: goSchedule, setView: () => $("goSettings").onclick() }[st.v] || goHome)();
   } catch {} finally { navPop = false; }
 });
 function setHH() { document.documentElement.style.setProperty("--hh", $("hdr").offsetHeight + "px"); }
@@ -1649,7 +1661,9 @@ async function loadListPrices() {
   for (const x of Array.isArray(lk.data) ? lk.data : []) listPrices[x.s] = x;
   applyListPrices();
 }
+const gramsOf = (t) => { const m = String(t || "").toLowerCase().match(/(\d+(?:\.\d+)?)\s*(fl\.?\s?oz|oz|ounces?|lbs?|pounds?|kg|grams?|g|ml|l)\b/); if (!m) return null; const u = m[2].replace(/[\s.]/g, ""); const f = { floz: 28.35, oz: 28.35, ounce: 28.35, ounces: 28.35, lb: 453.6, lbs: 453.6, pound: 453.6, pounds: 453.6, kg: 1000, l: 1000 }[u] || 1; return +m[1] * f; };
 function applyListPrices() {
+  const want = gramsOf(product?.size) ?? gramsOf(product?.name);
   for (const s of onStores()) {
     const p = prices[s.id], l = listPrices[s.id], t = listTimes[s.id];
     if (!t) continue; // no collected list for this store: the live check handles it
@@ -1660,11 +1674,58 @@ function applyListPrices() {
       const sale = l.r != null && +l.p < +l.r;
       prices[s.id] = { ...(p || {}), store_id: s.id, status: "found", price: +l.p, product_name: l.n, size: [l.z, sale ? `special, regular ${money(l.r)}` : ""].filter(Boolean).join(" · "), image_url: l.i || p?.image_url, product_url: l.u || p?.product_url,
         match: l.k === "barcode" ? "exact" : "possible", checked_at: t, last_attempt_at: t, message: null };
-    } else if (!l && (p?.price == null || p.status !== "found" || p.match === "possible")) {
-      prices[s.id] = { store_id: s.id, status: "not_found", price: null, message: "Not in this store's price list today.", last_attempt_at: t, checked_at: null };
-    } else if (p?.message && p.status !== "found") prices[s.id] = { ...p, message: null };
+      continue;
+    }
+    if (l || !p) continue; // nothing in the list and never checked live: the live check runs next
+    // a live result stays when it's the barcode itself, or the same size; a loose guess (no size, or another size) is dropped
+    const got = gramsOf(p.size) ?? gramsOf(p.product_name), sameSize = want != null && got != null && Math.abs(want - got) / Math.max(want, got) <= 0.06;
+    if (p.price != null && (p.match === "exact" || sameSize)) { if (p.message) prices[s.id] = { ...p, message: null }; continue; }
+    if (p.last_attempt_at) prices[s.id] = { store_id: s.id, status: "not_found", price: null, message: "Not found at this store today.", last_attempt_at: p.last_attempt_at, checked_at: null };
   }
 }
+
+// ================= how often prices are checked =================
+const SCHED = [[0, "Off"], [1, "Every day"], [2, "Every 2 days"], [3, "Every 3 days"], [7, "Once a week"], [14, "Every 2 weeks"], [30, "Once a month"]];
+const schedOf = (s) => (s.sync === "off" ? 0 : +s.every_days || 1);
+function schedSelect(s) { const v = schedOf(s); return `<select data-sched="${esc(s.id)}" aria-label="How often to check ${esc(s.name)}">${SCHED.map(([d, t]) => `<option value="${d}" ${d === v ? "selected" : ""}>${t}</option>`).join("")}${SCHED.some(([d]) => d === v) ? "" : `<option value="${v}" selected>Every ${v} days</option>`}</select>`; }
+async function schedSave(ids, days) {
+  const row = days ? { sync: days === 1 ? "daily" : "weekly", every_days: days } : { sync: "off" };
+  const { error } = await sb.from("pc_stores").update(row).in("id", ids); if (error) { toast(error.message); return false; }
+  stores.forEach((s) => { if (ids.includes(s.id)) Object.assign(s, row); }); return true;
+}
+async function schedChange(e) {
+  const el = e.target.closest("[data-sched]"); if (!el || !isAdmin) return false; const d = Math.max(0, Math.min(60, +el.value | 0));
+  if (!(await schedSave([el.dataset.sched], d))) return false;
+  toast(d ? `Checked ${(SCHED.find((x) => x[0] === d)?.[1] || "every " + d + " days").toLowerCase()}` : "This store won't be checked by itself"); return true;
+}
+let schedSync = {};
+async function goSchedule() {
+  product = null; show("schedView"); $("schedList").innerHTML = `<div class="dnote">Loading…</div>`;
+  const here = areaStores().filter((s) => s.enabled);
+  const { data } = await sb.from("pc_sync").select("store_id,status,done_pages,last_done,items,message").in("store_id", here.map((s) => s.id));
+  schedSync = Object.fromEntries((data || []).map((y) => [y.store_id, y])); drawSchedule();
+}
+function drawSchedule() {
+  const here = areaStores().filter((s) => s.enabled).sort((a, b) => (b.is_mine ? 1 : 0) - (a.is_mine ? 1 : 0));
+  const paid = (s) => /\{rid\}/.test(s.search_url || ""), pages = (s) => Math.max(1, +schedSync[s.id]?.done_pages || 35);
+  const month = (s) => (paid(s) && schedOf(s) ? Math.round(pages(s) * 30 / schedOf(s)) : 0), total = here.reduce((a, s) => a + month(s), 0);
+  $("schedTotal").innerHTML = `<b>About ${total.toLocaleString()} Firecrawl credits a month</b> with these settings. Stores marked Free cost nothing no matter how often they're checked.`;
+  $("schedList").innerHTML = here.map((s) => { const y = schedSync[s.id] || {};
+    return `<div class="dstore">${stDot(s.id)}<div class="dn"><b>${esc(s.name)}${s.is_mine ? ` <span class="pill auto" style="font-size:12px">My store</span>` : ""}</b><span>${y.last_done ? `${Number(y.items || 0).toLocaleString()} items · last checked ${agoD(y.last_done)}` : "Not checked yet"}</span></div>
+      <span class="pill ${paid(s) ? "" : "auto"}" style="font-size:12.5px">${paid(s) ? (schedOf(s) ? `≈ ${month(s).toLocaleString()} credits a month` : "Uses Firecrawl credits") : "Free"}</span>
+      ${isAdmin ? schedSelect(s) + `<button class="btn sm" data-now="${esc(s.id)}">Check now</button>` : `<span class="muted small">${SCHED.find((x) => x[0] === schedOf(s))?.[1] || ""}</span>`}</div>`; }).join("") || `<div class="dnote">This location has no stores switched on.</div>`;
+}
+$("schedList").onchange = async (e) => { if (await schedChange(e)) drawSchedule(); };
+$("schedList").onclick = async (e) => {
+  const n = e.target.closest("[data-now]"); if (!n || !isAdmin) return; n.disabled = true;
+  const { error } = await sb.rpc("pc_sync_request", { p_store: n.dataset.now }); if (error) { n.disabled = false; return toast(error.message); }
+  toast("Checking now. This takes a few minutes.");
+};
+$("schedAll").onchange = async () => {
+  const v = $("schedAll").value, which = $("schedWho").value; $("schedAll").value = ""; if (v === "" || !isAdmin) return;
+  const ids = areaStores().filter((s) => s.enabled && (which === "all" || /\{rid\}/.test(s.search_url || ""))).map((s) => s.id); if (!ids.length) return;
+  if (await schedSave(ids, +v)) { toast(`${ids.length} stores updated`); drawSchedule(); }
+};
 
 // ================= who's cheaper (daily full-list comparison) =================
 let dailyF = "higher", dailyQ = "", dailyRows = [], dailyMore = false, dailySync = [], dailyTimer = null, dailySort = null;
@@ -1680,7 +1741,7 @@ async function goDaily() {
 }
 async function loadDailySync() {
   const [st, sy] = await Promise.all([
-    sb.from("pc_stores").select("id,name,is_mine,sync,color,search_url,sort").eq("area_id", areaId).eq("enabled", true).order("sort").order("name"),
+    sb.from("pc_stores").select("id,name,is_mine,sync,every_days,color,search_url,sort").eq("area_id", areaId).eq("enabled", true).order("sort").order("name"),
     sb.from("pc_sync").select("store_id,status,items,done_pages,pages,last_done,message,requested"),
   ]);
   if (st.error) throw new Error(st.error.message);
@@ -1700,7 +1761,7 @@ function drawDailySync() {
     return `<div class="dstore ${s.status === "error" && !run ? "err" : ""}">
       <i class="dotsm" style="background:${esc(s.color || "#888")}"></i>
       <div class="dn"><b>${esc(s.name)}</b>${s.is_mine ? ` <span class="pill auto" style="font-size:12px">My store</span>` : ""}<span>${st}</span></div>
-      ${isAdmin ? `<select data-sync="${esc(s.id)}" aria-label="How often to update ${esc(s.name)}"><option value="off" ${s.sync === "off" ? "selected" : ""}>Off</option><option value="daily" ${s.sync === "daily" ? "selected" : ""}>Every day</option><option value="weekly" ${s.sync === "weekly" ? "selected" : ""}>Every week</option></select>
+      ${isAdmin ? schedSelect(s) + `
       <button class="btn sm" data-now="${esc(s.id)}" ${run ? "disabled" : ""}>Update now</button>
       ${s.is_mine ? "" : `<button class="btn sm" data-mine="${esc(s.id)}" title="Compare everything against this store instead">Make mine</button>`}` : ""}
     </div>`;
@@ -1799,12 +1860,7 @@ $("dailyGrid").onclick = async (e) => {
   const r = e.target.closest("[data-bc]"); if (r) openBarcode(r.dataset.bc);
 };
 $("dailyMoreBox").onclick = (e) => { if (e.target.closest("#dailyMoreBtn")) loadDaily(true).catch((er) => toast(er.message)); };
-$("dailyStores").onchange = async (e) => {
-  const s = e.target.closest("[data-sync]"); if (!s || !isAdmin || !["off", "daily", "weekly"].includes(s.value)) return;
-  const { error } = await sb.from("pc_stores").update({ sync: s.value }).eq("id", s.dataset.sync);
-  if (error) return toast(error.message);
-  toast(s.value === "off" ? "This store won't update by itself" : `Updates every ${s.value === "daily" ? "day" : "week"}`); loadDailySync().catch(() => {});
-};
+$("dailyStores").onchange = async (e) => { if (await schedChange(e)) loadDailySync().catch(() => {}); };
 $("dailyStores").onclick = async (e) => {
   const n = e.target.closest("[data-now]"), m = e.target.closest("[data-mine]");
   if (!isAdmin) return;
