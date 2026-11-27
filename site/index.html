@@ -1539,7 +1539,7 @@ async function goStart() {
   try {
     const [st, ch, sp, sy] = await Promise.all([
       sb.rpc("pc_compare_stats", { p_area: areaId }), sb.rpc("pc_alert_feed", { p_area: areaId, p_days: 1, p_store: null, p_limit: 300 }),
-      sb.rpc("pc_specials", { p_area: areaId }), sb.from("pc_sync").select("store_id,status,last_done").in("store_id", areaStores().map((s) => s.id)),
+      sb.rpc("pc_specials_count", { p_area: areaId }), sb.from("pc_sync").select("store_id,status,last_done").in("store_id", areaStores().map((s) => s.id)),
     ]);
     const k = Object.fromEntries((st.data || []).map((x) => [x.verdict, x.n])), chs = ch.data || [], here = areaStores().filter((s) => s.enabled);
     const fresh = (sy.data || []).filter((y) => y.last_done && Date.now() - new Date(y.last_done) < 36 * 3600e3).length;
@@ -1547,7 +1547,7 @@ async function goStart() {
     $("startTiles").innerHTML =
       tile("daily", "bad", "Someone is cheaper than you", (k.higher || 0).toLocaleString(), `of ${((k.higher || 0) + (k.cheaper || 0) + (k.same || 0)).toLocaleString()} items compared`) +
       tile("changes", "", "Price alerts today", chs.length.toLocaleString(), chs.length ? `${chs.filter((r) => +r.pct < 0).length} went down, ${chs.filter((r) => +r.pct > 0).length} went up` : "nothing matching your alert settings") +
-      tile("specials", "good", "Your specials this week", (sp.data || []).length.toLocaleString(), "see who else has them on sale") +
+      tile("specials", "good", "Your specials this week", (+sp.data || 0).toLocaleString(), "see who else has them on sale") +
       tile("daily", fresh < here.length ? "bad" : "", "Stores updated today", `${fresh} of ${here.length}`, fresh < here.length ? "open Who's cheaper to see which" : "prices refresh by themselves every day");
     $("startChanges").innerHTML = chs.length ? `<h2 class="h2s">Latest price alerts</h2><div class="card" style="overflow:hidden">${chs.slice(0, 8).map((r) => `<div class="dstore"><div class="dn"><b>${esc(r.name)}</b><span>${stName(r.store_id)} · ${agoD(r.changed_at)}</span></div><span class="you">${money(r.old_price)}</span><b>${money(r.new_price)}</b><span class="${+r.pct < 0 ? "lo" : "hi"}" style="font-weight:700;min-width:54px;text-align:right">${+r.pct < 0 ? "▼" : "▲"} ${Math.abs(+r.pct).toFixed(0)}%</span></div>`).join("")}</div><p style="margin:10px 0 0"><button class="btn" data-go="changes">See all price changes</button></p>` : "";
   } catch (e) { $("startTiles").innerHTML = `<div class="dnote" style="grid-column:1/-1">${esc(e.message)}</div>`; }
@@ -1679,7 +1679,7 @@ function applyListPrices() {
     if (l || !p) continue; // nothing in the list and never checked live: the live check runs next
     // a price that was found before stays on screen until a newer one replaces it
     if (p.price != null) { if (p.message || p.status !== "found") prices[s.id] = { ...p, status: "found", message: null }; continue; }
-    if (p.last_attempt_at) prices[s.id] = { ...p, store_id: s.id, status: "not_found", price: null, message: "No price found at this store yet." };
+    if (p.last_attempt_at) prices[s.id] = { ...p, store_id: s.id, status: "not_found", price: null, message: "This item is not on this store's website." };
   }
 }
 
