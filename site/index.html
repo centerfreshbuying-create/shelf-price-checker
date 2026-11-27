@@ -1593,7 +1593,7 @@ function drawFix() {
   const nameOf = Object.fromEntries(dailySync.map((s) => [s.id, s.name]));
   document.querySelectorAll("#fixSeg button").forEach((b) => { b.classList.toggle("on", b.dataset.t === fixTab); b.textContent = b.dataset.t === "todo" ? `To fix (${(fixN.todo || 0).toLocaleString()})` : `Fixed (${(fixN.fixed || 0).toLocaleString()})`; });
   $("fixSub").textContent = fixTab === "todo"
-    ? `Items where another store is at least ${fixMin()}% cheaper than you.${fixN.back ? ` ${fixN.back} came back after you fixed them because a store went even lower.` : ""} Tick Fixed when you've dealt with one.`
+    ? `Items where your price is at least ${fixMin()}% higher than the cheapest store.${fixN.back ? ` ${fixN.back} came back after you fixed them because a store went even lower.` : ""} Tick Fixed when you've dealt with one.`
     : "Items you marked fixed. One comes back to the To fix list by itself if a store drops its price below what it was when you fixed it.";
   if (!fixRows.length) { $("fixGrid").innerHTML = `<div class="dnote">${fixQ ? "No items match that search." : fixTab === "todo" ? `Nothing to fix at ${fixMin()}% or more. Choose a lower percentage to see more.` : "Nothing marked fixed yet."}</div>`; $("fixMoreBox").innerHTML = ""; return; }
   $("fixGrid").innerHTML = `<table class="grid"><thead><tr><th>Item</th><th>Your price</th><th>Cheapest</th><th>You're higher by</th><th>${fixTab === "todo" ? "Note" : "Fixed on"}</th><th>${fixTab === "todo" ? "Fixed" : ""}</th></tr></thead><tbody>${fixRows.map((p) => {
