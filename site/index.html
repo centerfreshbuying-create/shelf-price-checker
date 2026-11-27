@@ -1705,7 +1705,7 @@ async function goSchedule() {
 }
 function drawSchedule() {
   const here = areaStores().filter((s) => s.enabled).sort((a, b) => (b.is_mine ? 1 : 0) - (a.is_mine ? 1 : 0));
-  const paid = (s) => /\{rid\}/.test(s.search_url || ""), pages = (s) => Math.max(1, +schedSync[s.id]?.done_pages || 35);
+  const paid = (s) => /\{rid\}/.test(s.search_url || ""), pages = (s) => (+schedSync[s.id]?.done_pages >= 5 && schedSync[s.id]?.status !== "running" ? +schedSync[s.id].done_pages : 35);
   const month = (s) => (paid(s) && schedOf(s) ? Math.round(pages(s) * 30 / schedOf(s)) : 0), total = here.reduce((a, s) => a + month(s), 0);
   $("schedTotal").innerHTML = `<b>About ${total.toLocaleString()} Firecrawl credits a month</b> with these settings. Stores marked Free cost nothing no matter how often they're checked.`;
   $("schedList").innerHTML = here.map((s) => { const y = schedSync[s.id] || {};
