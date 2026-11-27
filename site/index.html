@@ -312,7 +312,7 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-variant-num
 .saletag{font-size:11.5px;font-weight:700;color:var(--amber)}
 .shophero{background:var(--pine);color:#fff;border-radius:22px;padding:26px 24px 20px;margin-bottom:18px}
 .shophero h1{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:34px;letter-spacing:-.03em;margin:0;line-height:1.05}
-.shophero p{margin:6px 0 14px;opacity:.82}
+.shophero p{margin:6px 0 14px;opacity:.82}#startView .shophero p{margin-bottom:0}
 .shopsearch{display:flex;gap:8px;max-width:680px}
 .shopsearch input{flex:1;min-width:0;border:0;border-radius:12px;padding:13px 16px;font:inherit;font-size:17px;background:#fff;color:#14201b}
 .shopsearch .btn.pri{background:var(--tag);border-color:var(--tag);color:var(--tag-ink);font-weight:800}
@@ -491,7 +491,7 @@ body:not(.is-admin) .admin-only{display:none!important}
   </div>
   <div class="scan">
     <form id="scanForm" autocomplete="off">
-      <label class="scanbox"><i class="bars" aria-hidden="true"></i><input id="code" inputmode="numeric" placeholder="Scan or type a barcode" aria-label="Barcode"><button type="button" class="cam" id="camBtn">📷 <span class="lbl">Photo</span></button></label>
+      <label class="scanbox"><i class="bars" aria-hidden="true"></i><input id="code" inputmode="search" placeholder="Scan a barcode, or search an item" aria-label="Barcode or item name"><button type="button" class="cam" id="camBtn">📷 <span class="lbl">Photo</span></button></label>
       <button class="go" type="submit">Check prices</button>
     </form>
   </div>
@@ -621,7 +621,6 @@ body:not(.is-admin) .admin-only{display:none!important}
   <section id="startView" class="hidden">
     <div class="shophero">
       <h1>Price Checker</h1><p id="startHi"></p>
-      <form id="startForm" class="shopsearch"><input id="startQ" type="search" placeholder="Search an item, or type a barcode" aria-label="Search" autocomplete="off"><button class="btn pri">Search</button></form>
     </div>
     <div class="kpis" id="startTiles"></div>
     <div id="startChanges"></div>
@@ -1540,7 +1539,6 @@ async function goStart() {
     $("startChanges").innerHTML = chs.length ? `<h2 class="h2s">Latest price alerts</h2><div class="card" style="overflow:hidden">${chs.slice(0, 8).map((r) => `<div class="dstore"><div class="dn"><b>${esc(r.name)}</b><span>${stName(r.store_id)} · ${agoD(r.changed_at)}</span></div><span class="you">${money(r.old_price)}</span><b>${money(r.new_price)}</b><span class="${+r.pct < 0 ? "lo" : "hi"}" style="font-weight:700;min-width:54px;text-align:right">${+r.pct < 0 ? "▼" : "▲"} ${Math.abs(+r.pct).toFixed(0)}%</span></div>`).join("")}</div><p style="margin:10px 0 0"><button class="btn" data-go="changes">See all price changes</button></p>` : "";
   } catch (e) { $("startTiles").innerHTML = `<div class="dnote" style="grid-column:1/-1">${esc(e.message)}</div>`; }
 }
-$("startForm").onsubmit = (e) => { e.preventDefault(); const q = $("startQ").value.trim(); if (/^\d{6,14}$/.test(q)) return openBarcode(q); goShop({ q }); };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b && GO[b.dataset.go]) GO[b.dataset.go](); });
 function goHub() { product = null; show("hubView"); }
 
@@ -1878,7 +1876,8 @@ $("items").onclick = (e) => { const r = e.target.closest("[data-bc]"); if (r) op
 $("items").onkeydown = (e) => { if (e.key === "Enter") { const r = e.target.closest("[data-bc]"); if (r) openBarcode(r.dataset.bc); } };
 
 // ================= product =================
-$("scanForm").onsubmit = (e) => { e.preventDefault(); const c = $("code").value.replace(/\D/g, ""); if (c) openBarcode(c); else $("code").focus(); };
+$("scanForm").onsubmit = (e) => { e.preventDefault(); const raw = $("code").value.trim(), c = raw.replace(/\D/g, "");
+  if (/^[\d\s-]{6,}$/.test(raw) && c) openBarcode(c); else if (raw.length >= 2) { $("code").value = ""; goShop({ q: raw.slice(0, 80) }); } else $("code").focus(); };
 async function openBarcode(raw) {
   const code = normCode(raw);
   if (!code) return toast("A barcode is 6 to 14 digits. Check the number and try again.");
