@@ -358,6 +358,8 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-variant-num
 .grid th.sortable{cursor:pointer;user-select:none}
 .grid th.sortable:hover,.grid th.sortable.on{color:var(--ink)}
 .grid th.sortable.on{box-shadow:inset 0 -2px 0 var(--leaf)}
+.fixck{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.fixck input{width:20px;height:20px;accent-color:var(--leaf);cursor:pointer}
 .kpi.on{border-color:var(--leaf);box-shadow:0 0 0 2px var(--leaf)}
 .dsync summary{padding:12px 16px;font-weight:700;cursor:pointer}
 .dstore{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -501,6 +503,7 @@ body:not(.is-admin) .admin-only{display:none!important}
   <nav class="nav" aria-label="Sections"><div class="navin" id="nav">
     <button data-v="start" class="on">Home</button>
     <button data-v="daily">Who's cheaper</button>
+    <button data-v="fix">To fix</button>
     <button data-v="specials">My specials</button>
     <button data-v="changes">Price changes</button>
     <button data-v="shop">Search items</button>
@@ -752,6 +755,19 @@ body:not(.is-admin) .admin-only{display:none!important}
       <select id="chStore" aria-label="Store"></select>
     </div>
     <div class="gridwrap" id="chGrid"></div>
+  </section>
+
+  <!-- TO FIX -->
+  <section id="fixView" class="hidden">
+    <div class="pagehead">
+      <div><h1>To fix</h1><p id="fixSub">Items where another store is much cheaper than you. Tick Fixed when you've dealt with one.</p></div>
+      <div class="tools"><label class="small muted" for="fixPct" style="font-weight:600">Show when I'm higher by at least</label>
+        <select id="fixPct" class="btn" aria-label="Minimum difference"></select>
+        <input id="fixQ" type="search" placeholder="Search item or barcode" aria-label="Search items"></div>
+    </div>
+    <div class="seg" id="fixSeg" style="margin-bottom:12px"><button data-t="todo" class="on">To fix</button><button data-t="fixed">Fixed</button></div>
+    <div class="gridwrap" id="fixGrid"></div>
+    <div id="fixMoreBox" style="text-align:center;margin:14px 0"></div>
   </section>
 
   <!-- WHO'S CHEAPER -->
@@ -1025,8 +1041,8 @@ function barcodeSvg(code) {
   for (let i = 0; i < 13; i++) { const n = +d[i]; for (let k = 0; k < 3; k++) { const w = 1 + ((n + k * 3) % 3); if ((n + k) % 2 === 0) r += `<rect x="${x}" width="${w}" height="26"/>`; x += w + 1; } }
   return `<svg viewBox="0 0 ${x} 26" preserveAspectRatio="none" width="148" height="26" fill="currentColor" aria-hidden="true">${r}</svg>`;
 }
-const NAV = { homeView: "home", compareView: "compare", dailyView: "daily", shopView: "shop", cartView: "shop", changesView: "changes", startView: "start", specialsView: "specials", hubView: "hub", alertsView: "hub", schedView: "hub", listView: "list", reportView: "report", setView: "hub", bulkView: "bulk", usersView: "hub" };
-const VIEWS = ["homeView", "prodView", "setView", "compareView", "listView", "reportView", "bulkView", "usersView", "dailyView", "shopView", "cartView", "changesView", "startView", "specialsView", "hubView", "alertsView", "schedView", "noView"];
+const NAV = { homeView: "home", compareView: "compare", dailyView: "daily", fixView: "fix", shopView: "shop", cartView: "shop", changesView: "changes", startView: "start", specialsView: "specials", hubView: "hub", alertsView: "hub", schedView: "hub", listView: "list", reportView: "report", setView: "hub", bulkView: "bulk", usersView: "hub" };
+const VIEWS = ["homeView", "prodView", "setView", "compareView", "listView", "reportView", "bulkView", "usersView", "dailyView", "fixView", "shopView", "cartView", "changesView", "startView", "specialsView", "hubView", "alertsView", "schedView", "noView"];
 function show(view) {
   for (const v of VIEWS) $(v).classList.toggle("hidden", v !== view);
   document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === NAV[view]));
@@ -1039,7 +1055,7 @@ function show(view) {
   window.scrollTo(0, 0);
 }
 let navPop = false;
-const GO = { start: () => goStart(), home: () => goHome(), compare: () => goCompare(), daily: () => goDaily(), shop: () => goShop({}), deals: () => goShop({ sort: "deal", min: 3 }), cart: () => goCart(), changes: () => goChanges(), specials: () => goSpecials(),
+const GO = { start: () => goStart(), home: () => goHome(), compare: () => goCompare(), daily: () => goDaily(), fix: () => goFix(), shop: () => goShop({}), deals: () => goShop({ sort: "deal", min: 3 }), cart: () => goCart(), changes: () => goChanges(), specials: () => goSpecials(),
   list: () => goList(), report: () => goReport(), settings: () => $("goSettings").onclick(), bulk: () => goBulk(), users: () => goUsers(), hub: () => goHub(), alertset: () => goAlertSet(), schedule: () => goSchedule() };
 addEventListener("popstate", async (e) => {
   const st = e.state; if (!st || !st.v || !user) return;
@@ -1047,7 +1063,7 @@ addEventListener("popstate", async (e) => {
   navPop = true;
   try {
     if (st.v === "prodView" && st.bc) await openBarcode(st.bc);
-    else await ({ homeView: goHome, compareView: goCompare, listView: goList, reportView: goReport, bulkView: goBulk, usersView: goUsers, dailyView: goDaily, shopView: () => goShop(), cartView: goCart, changesView: goChanges, startView: goStart, specialsView: goSpecials, hubView: goHub, alertsView: goAlertSet, schedView: goSchedule, setView: () => $("goSettings").onclick() }[st.v] || goHome)();
+    else await ({ homeView: goHome, compareView: goCompare, listView: goList, reportView: goReport, bulkView: goBulk, usersView: goUsers, dailyView: goDaily, fixView: goFix, shopView: () => goShop(), cartView: goCart, changesView: goChanges, startView: goStart, specialsView: goSpecials, hubView: goHub, alertsView: goAlertSet, schedView: goSchedule, setView: () => $("goSettings").onclick() }[st.v] || goHome)();
   } catch {} finally { navPop = false; }
 });
 function setHH() { document.documentElement.style.setProperty("--hh", $("hdr").offsetHeight + "px"); }
@@ -1554,6 +1570,63 @@ async function goStart() {
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b && GO[b.dataset.go]) GO[b.dataset.go](); });
 function goHub() { product = null; show("hubView"); }
+
+// ================= to fix =================
+const FIX_PCTS = [10, 20, 30, 50, 70, 80, 100, 200];
+let fixTab = "todo", fixQ = "", fixRows = [], fixMore = false, fixN = {};
+function fixMin() { try { const v = +localStorage.getItem("pcFixPct"); return FIX_PCTS.includes(v) ? v : 70; } catch { return 70; } }
+async function goFix() {
+  product = null; show("fixView");
+  $("fixPct").innerHTML = FIX_PCTS.map((v) => `<option value="${v}"${v === fixMin() ? " selected" : ""}>${v}%</option>`).join("");
+  $("fixQ").value = fixQ;
+  $("fixGrid").innerHTML = `<div class="dnote">Loading…</div>`;
+  try { if (!dailySync.length) await loadDailySync(); await loadFix(false); } catch (e) { $("fixGrid").innerHTML = `<div class="dnote">${esc(e.message)}</div>`; }
+}
+async function loadFix(more) {
+  const { data, error } = await sb.rpc("pc_fix_list", { p_area: areaId, p_min_pct: fixMin(), p_tab: fixTab, p_q: fixQ.trim().slice(0, 60), p_limit: 101, p_offset: more ? fixRows.length : 0 });
+  if (error) throw new Error(error.message);
+  const r = data?.rows || []; fixN = data || {};
+  fixMore = r.length > 100; fixRows = (more ? fixRows : []).concat(r.slice(0, 100));
+  drawFix();
+}
+function drawFix() {
+  const nameOf = Object.fromEntries(dailySync.map((s) => [s.id, s.name]));
+  document.querySelectorAll("#fixSeg button").forEach((b) => { b.classList.toggle("on", b.dataset.t === fixTab); b.textContent = b.dataset.t === "todo" ? `To fix (${(fixN.todo || 0).toLocaleString()})` : `Fixed (${(fixN.fixed || 0).toLocaleString()})`; });
+  $("fixSub").textContent = fixTab === "todo"
+    ? `Items where another store is at least ${fixMin()}% cheaper than you.${fixN.back ? ` ${fixN.back} came back after you fixed them because a store went even lower.` : ""} Tick Fixed when you've dealt with one.`
+    : "Items you marked fixed. One comes back to the To fix list by itself if a store drops its price below what it was when you fixed it.";
+  if (!fixRows.length) { $("fixGrid").innerHTML = `<div class="dnote">${fixQ ? "No items match that search." : fixTab === "todo" ? `Nothing to fix at ${fixMin()}% or more. Choose a lower percentage to see more.` : "Nothing marked fixed yet."}</div>`; $("fixMoreBox").innerHTML = ""; return; }
+  $("fixGrid").innerHTML = `<table class="grid"><thead><tr><th>Item</th><th>Your price</th><th>Cheapest</th><th>You're higher by</th><th>${fixTab === "todo" ? "Note" : "Fixed on"}</th><th>${fixTab === "todo" ? "Fixed" : ""}</th></tr></thead><tbody>${fixRows.map((p) => {
+    const others = (Array.isArray(p.stores) ? p.stores : []).filter((x) => +x.p < +p.my_price).sort((a, b) => a.p - b.p).map((x) => `${nameOf[x.s] || "store"} ${money(x.p)}`).join(", ");
+    return `<tr ${/^\d{6,14}$/.test(p.barcode || "") ? `data-bc="${esc(p.barcode)}"` : `style="cursor:default"`}><td><div class="it">${thumb(p.image_url)}<div style="min-width:0"><b>${esc(p.name)}</b><span class="code">${esc(p.barcode || p.size || "")}</span></div></div></td>
+      <td class="you">${money(p.my_price)}</td>
+      <td title="${esc(others)}"><b>${money(p.low_price)}</b><div class="small muted">${esc(nameOf[p.low_store] || "")}</div></td>
+      <td class="hi">+${money(p.diff)}<div class="small muted">${(+p.pct).toFixed(0)}%</div></td>
+      <td class="small muted" style="white-space:normal;max-width:220px">${fixTab === "fixed" ? new Date(p.fixed_at).toLocaleDateString() : p.fixed_low != null ? `Back again: lowest was ${money(p.fixed_low)} when you fixed it` : ""}</td>
+      <td>${fixTab === "todo" ? `<label class="fixck"><input type="checkbox" data-fix="${esc(p.my_key)}" aria-label="Mark ${esc(p.name)} fixed"> Fixed</label>` : `<button class="btn sm" data-unfix="${esc(p.my_key)}">Put back</button>`}</td></tr>`;
+  }).join("")}</tbody></table>`;
+  $("fixMoreBox").innerHTML = fixMore ? `<button class="btn" id="fixMoreBtn">Show 100 more</button>` : "";
+}
+$("fixGrid").onclick = async (e) => {
+  const c = e.target.closest("[data-fix],[data-unfix]");
+  if (c) {
+    e.stopPropagation(); const on = !!c.dataset.fix, key = c.dataset.fix || c.dataset.unfix; c.disabled = true;
+    try {
+      const { error } = await sb.rpc("pc_fix_mark", { p_area: areaId, p_key: key, p_on: on }); if (error) throw new Error(error.message);
+      fixRows = fixRows.filter((p) => p.my_key !== key);
+      if (on) { fixN.todo = Math.max(0, (fixN.todo || 1) - 1); fixN.fixed = (fixN.fixed || 0) + 1; } else { fixN.fixed = Math.max(0, (fixN.fixed || 1) - 1); }
+      drawFix(); toast(on ? "Marked fixed. It comes back only if a store goes lower." : "Back on the To fix list");
+      if (!fixRows.length && (on ? fixN.todo : fixN.fixed)) loadFix(false).catch(() => {});
+    } catch (er) { c.disabled = false; if (on) c.checked = false; toast(er.message); }
+    return;
+  }
+  if (e.target.closest(".fixck")) return;
+  const r = e.target.closest("[data-bc]"); if (r) openBarcode(r.dataset.bc);
+};
+$("fixSeg").onclick = (e) => { const b = e.target.closest("button[data-t]"); if (!b) return; fixTab = b.dataset.t; $("fixGrid").style.opacity = ".5"; loadFix(false).catch((er) => toast(er.message)).finally(() => { $("fixGrid").style.opacity = ""; }); };
+$("fixPct").onchange = (e) => { try { localStorage.setItem("pcFixPct", e.target.value); } catch {} loadFix(false).catch((er) => toast(er.message)); };
+let fixQT; $("fixQ").oninput = (e) => { fixQ = e.target.value; clearTimeout(fixQT); fixQT = setTimeout(() => loadFix(false).catch((er) => toast(er.message)), 300); };
+$("fixMoreBox").onclick = (e) => { if (e.target.closest("#fixMoreBtn")) loadFix(true).catch((er) => toast(er.message)); };
 
 // ================= my specials =================
 let spRows = [], spF = "all";
