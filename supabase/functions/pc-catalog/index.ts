@@ -178,6 +178,20 @@ async function spResolve(searchUrl: string): Promise<string> {
   }
   return searchUrl.replace("{rid}", ids[0]).replace("{bid}", ids[1]);
 }
+// Firecrawl sometimes hands a list back with a quote inside a description left un-escaped, which breaks the whole page.
+// Each failure points at the spot just after the stray quote, so escape that quote and try again.
+function parseLoose(body: string): any {
+  for (let i = 0; i < 600; i++) {
+    try { return JSON.parse(body); }
+    catch (e) {
+      const m = String((e as Error)?.message || "").match(/position (\d+)/);
+      const q = m ? body.lastIndexOf('"', +m[1] - 1) : -1;
+      if (q < 0) throw e;
+      body = body.slice(0, q) + "\\" + body.slice(q);
+    }
+  }
+  throw new Error("parse");
+}
 // ---------- full price lists ----------
 // One page of a store's whole catalog. The database calls this on each store's schedule and matches the lists to "my store".
 async function catalogPage(store: any, cur: any) {
@@ -225,8 +239,7 @@ async function catalogPage(store: any, cur: any) {
     const url = `${base}?appId=4&filters=${filters}&from=${page * 300}&size=300&sort=${encodeURIComponent(JSON.stringify({ id: "asc" }))}`;
     const r = viaFc ? await viaFirecrawl(url) : await safeFetch(url, "application/json");
     if (r.status >= 400) throw new Error(viaFc ? "fc:" + r.status : "http");
-    const j = JSON.parse(r.text.replace(/^[^{]*/, "").replace(/[^}]*$/, ""));
-    const arr: any[] = j.products || [];
+    const arr: any[] = parseLoose(r.text.replace(/^[^{]*/, "").replace(/[^}]*$/, "")).products || [];
     const items = fromSelfPoint(arr, "", url).map((c) => clean({ key: "sp" + c.id, barcode: c.bc || null, name: c.name, size: c.size || null, price: c.price, reg: c.reg ?? c.price, image: c.image || null, url: c.url }));
     return { items: items.filter(Boolean), next: arr.length === 300 && page < 250 ? { page: page + 1 } : null, pages: null };
   }
