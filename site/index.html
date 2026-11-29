@@ -1537,13 +1537,16 @@ function rankStores(i) {
 }
 function shopCard(i, n) {
   const st = rankStores(i), byName = st.some((x) => x.k === "n");
+  // when my store is the lowest: how far below the next store I am (0 means tied)
+  const mineRow = st.find((x) => storeBy(x.s)?.is_mine && x.low), others = st.filter((x) => !x.odd && !storeBy(x.s)?.is_mine).map((x) => x.p);
+  const ownGap = mineRow && others.length ? Math.round((Math.min(...others) - mineRow.p) * 100) / 100 : null;
   return `<article class="citem" data-gid="${esc(i.gid)}" tabindex="0">
     <div class="chead"><span class="cnum">${String(n + 1).padStart(2, "0")}</span>${thumb(i.image_url)}
       <div class="cname"><b>${esc(i.name)}</b><span class="small muted">${esc([i.size, i.category, `${st.length} store${st.length === 1 ? "" : "s"}`, byName ? "some stores matched by name + size" : ""].filter(Boolean).join(" · "))}</span></div>
       <div class="sact">${addBtn(i.gid)}</div></div>
     <div class="crows">${st.map((x) => { const s = storeBy(x.s), u = safeUrl(x.u), sale = x.r != null && +x.r > x.p, up = x.odd ? "" : unitPrice(x.p, x.z, i.size, x.n);
       return `<div class="crow${x.low ? " best" : ""}${x.odd ? " odd" : ""}${s?.is_mine ? " own" : ""}${s?.is_mine && x.high ? " high" : ""}">
-        <span class="cst">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${stName(x.s)}</a>` : stName(x.s)}${s?.is_mine ? `<i class="ctag my">Mine</i>` : ""}${x.low ? `<i class="ctag lo">Lowest</i>` : ""}${s?.is_mine && x.high ? `<i class="ctag hi">Higher by ${money(x.p - Math.min(...st.filter((y) => !y.odd).map((y) => y.p)))}</i>` : ""}${sale ? `<i class="ctag sl">Sale</i>` : ""}${x.odd ? `<i class="ctag od" title="This price is far from the other stores, so it is probably a different pack size">Different pack?</i>` : ""}</span>
+        <span class="cst">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${stName(x.s)}</a>` : stName(x.s)}${s?.is_mine ? `<i class="ctag my">Mine</i>` : ""}${x.low ? `<i class="ctag lo">${s?.is_mine && ownGap > 0 ? `Cheaper by ${money(ownGap)}` : s?.is_mine && ownGap === 0 ? "Lowest, tied" : "Lowest"}</i>` : ""}${s?.is_mine && x.high ? `<i class="ctag hi">Higher by ${money(x.p - Math.min(...st.filter((y) => !y.odd).map((y) => y.p)))}</i>` : ""}${sale ? `<i class="ctag sl">Sale</i>` : ""}${x.odd ? `<i class="ctag od" title="This price is far from the other stores, so it is probably a different pack size">Different pack?</i>` : ""}</span>
         <span class="cpr">${sale ? `<s>${money(x.r)}</s>` : ""}<strong>${money(x.p)}</strong>${up ? `<small>${up}</small>` : ""}</span></div>`; }).join("")}</div></article>`;
 }
 function dealCard(i) { return `<button class="dcard" data-gid="${esc(i.gid)}"><span class="sbadge">−${i.pct}%</span>${thumb(i.image_url)}<b>${esc(i.name)}</b><strong>${money(i.low_price)}</strong><span class="swin">${stDot(i.low_store)}${stName(i.low_store)}</span></button>`; }
