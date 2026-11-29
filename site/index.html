@@ -556,6 +556,18 @@ h2{font-weight:700;letter-spacing:-.025em}
 .auth .art h1{font-weight:800;letter-spacing:-.05em}
 .auth .logo{color:#fff}
 .toast{border-radius:99px}
+/* my own store being the lowest shows green: good news, not a warning */
+.crow.best.own{background:var(--leaf);color:#fff;box-shadow:none}
+.crow.best.own .ctag.lo{background:#fff;color:var(--leaf)}
+.crow.best.own .ctag.my{color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.crow.best.own .cpr s,.crow.best.own .cpr small{color:#fff;opacity:.85}
+.tagc.mybest{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.tagc.mybest .muted,.tagc.mybest .code,.tagc.mybest .age,.tagc.mybest .cmp,.tagc.mybest .hi,.tagc.mybest .lo{color:#fff}
+.tagc.mybest .stamp{background:#fff;color:var(--leaf)}
+.tagc.mybest .btn,.tagc.mybest .flag{background:rgba(255,255,255,.9);border-color:transparent;color:var(--ink)}
+.tagc.mybest .match{background:rgba(255,255,255,.16)}
+.tagc.mybest .foot{border-top-color:rgba(255,255,255,.35)}
+:root[data-theme="dark"] .crow.best.own,:root[data-theme="dark"] .tagc.mybest{color:#06140e}
 @media (max-width:640px){.navin{padding-bottom:8px}.scanbox input{font-size:16px}}
 </style>
 
@@ -2422,7 +2434,7 @@ function priceKind(sid, p) {
 }
 function tagCard({ s, p }, L, mine) {
   const loading = isBusy(s.id), best = L?.ids.includes(s.id) && L.n > 1, has = p?.price != null, f = ago(p?.checked_at), link = safeUrl(p?.product_url);
-  return `<article class="tagc ${best ? "best" : ""} ${loading ? "busy" : ""} ${p?._fresh ? "fresh-in" : ""}" style="--c:${safeColor(s.color)}">
+  return `<article class="tagc ${best ? "best" : ""} ${best && s.is_mine ? "mybest" : ""} ${loading ? "busy" : ""} ${p?._fresh ? "fresh-in" : ""}" style="--c:${safeColor(s.color)}">
     <span class="hole" aria-hidden="true"></span>
     <div class="sname">${esc(s.name)}${best ? `<span class="stamp">Lowest</span>` : ""}</div>
     <div style="display:flex;align-items:flex-end;gap:10px;justify-content:space-between">
