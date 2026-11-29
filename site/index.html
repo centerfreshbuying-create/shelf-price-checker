@@ -1814,7 +1814,12 @@ $("fixGrid").onclick = async (e) => {
 $("fixSeg").onclick = (e) => { const b = e.target.closest("button[data-t]"); if (!b) return; fixTab = b.dataset.t; $("fixGrid").style.opacity = ".5"; loadFix(false).catch((er) => toast(er.message)).finally(() => { $("fixGrid").style.opacity = ""; }); };
 $("fixPct").onchange = (e) => { try { localStorage.setItem("pcFixPct", e.target.value); } catch {} loadFixCats(); loadFix(false).catch((er) => toast(er.message)); };
 let fixQT; $("fixQ").oninput = (e) => { fixQ = e.target.value; clearTimeout(fixQT); fixQT = setTimeout(() => loadFix(false).catch((er) => toast(er.message)), 300); };
-$("fixMoreBox").onclick = (e) => { if (e.target.closest("#fixMoreBtn")) loadFix(true).catch((er) => toast(er.message)); };
+$("fixMoreBox").onclick = (e) => {
+  const b = e.target.closest("#fixMoreBtn"); if (!b || b.disabled) return;
+  const n = fixRows.length; b.disabled = true; b.innerHTML = `<span class="spin" style="width:12px;height:12px"></span> Loading more…`;
+  loadFix(true).then(() => { const tr = document.querySelectorAll("#fixGrid tbody tr")[n]; if (tr) tr.scrollIntoView({ block: "center", behavior: "smooth" }); })
+    .catch((er) => { toast(er.message); b.disabled = false; b.textContent = "Show 100 more"; });
+};
 
 // ================= my specials =================
 let spRows = [], spF = "all";
