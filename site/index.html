@@ -336,6 +336,8 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-variant-num
 .crow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 6px;border-bottom:1px solid var(--line);font-size:14px}
 .crow.best{background:var(--tag);color:var(--tag-ink);border-radius:8px;border-bottom-color:transparent}
 .crow.odd{opacity:.5}
+.crow.own{box-shadow:inset 3px 0 0 var(--pine)}
+.crows{align-items:stretch}
 .cst{min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600}
 .cst a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .ctag{font-style:normal;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;letter-spacing:.02em}
@@ -1429,7 +1431,7 @@ function unitPrice(price, ...texts) {
 function rankStores(i) {
   const st = (Array.isArray(i.stores) ? i.stores : []).map((x) => ({ ...x, p: +x.p }));
   const v = st.map((x) => x.p).sort((a, b) => a - b), med = v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2) : 0;
-  st.forEach((x) => { x.odd = st.length >= 3 && med > 0 && (x.p > med * 2.2 || x.p < med * 0.45); });
+  st.forEach((x) => { const ref = x.r != null && +x.r > x.p ? +x.r : x.p; x.odd = st.length >= 3 && med > 0 && (x.p > med * 2.2 || ref < med * 0.45); }); // a sale is judged by its regular price
   const ok = st.filter((x) => !x.odd), low = ok.length ? Math.min(...ok.map((x) => x.p)) : null;
   st.forEach((x) => { x.low = !x.odd && ok.length > 1 && x.p === low; });
   return st.sort((a, b) => a.odd - b.odd || a.p - b.p);
@@ -1440,8 +1442,8 @@ function shopCard(i, n) {
     <div class="chead"><span class="cnum">${String(n + 1).padStart(2, "0")}</span>${thumb(i.image_url)}
       <div class="cname"><b>${esc(i.name)}</b><span class="small muted">${esc([i.size, i.category, `${st.length} store${st.length === 1 ? "" : "s"}`, byName ? "some stores matched by name + size" : ""].filter(Boolean).join(" · "))}</span></div>
       <div class="sact">${addBtn(i.gid)}</div></div>
-    <div class="crows">${st.map((x) => { const s = storeBy(x.s), u = safeUrl(x.u), sale = x.r != null && +x.r > x.p, up = unitPrice(x.p, x.z, i.size, x.n);
-      return `<div class="crow${x.low ? " best" : ""}${x.odd ? " odd" : ""}${s?.is_mine ? " mine" : ""}">
+    <div class="crows">${st.map((x) => { const s = storeBy(x.s), u = safeUrl(x.u), sale = x.r != null && +x.r > x.p, up = x.odd ? "" : unitPrice(x.p, x.z, i.size, x.n);
+      return `<div class="crow${x.low ? " best" : ""}${x.odd ? " odd" : ""}${s?.is_mine ? " own" : ""}">
         <span class="cst">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${stName(x.s)}</a>` : stName(x.s)}${s?.is_mine ? `<i class="ctag my">Mine</i>` : ""}${x.low ? `<i class="ctag lo">Lowest</i>` : ""}${sale ? `<i class="ctag sl">Sale</i>` : ""}${x.odd ? `<i class="ctag od" title="This price is far from the other stores, so it is probably a different pack size">Different pack?</i>` : ""}</span>
         <span class="cpr">${sale ? `<s>${money(x.r)}</s>` : ""}<strong>${money(x.p)}</strong>${up ? `<small>${up}</small>` : ""}</span></div>`; }).join("")}</div></article>`;
 }
