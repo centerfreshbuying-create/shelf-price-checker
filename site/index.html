@@ -324,7 +324,25 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-variant-num
 .stchip.on{background:#fff;color:#14201b;border-color:#fff}
 .shopbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
 .shopbar h2{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:22px;margin:0;flex:1;min-width:160px}
-.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.shopgrid{display:grid;grid-template-columns:1fr;gap:10px}
+.citem{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.citem:hover,.citem:focus-visible{border-color:var(--leaf);outline:none}
+.chead{display:flex;align-items:center;gap:12px}
+.chead .thumb{width:48px;height:48px;flex:none}
+.cnum{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-weight:700;color:var(--muted);font-size:15px;width:26px;flex:none}
+.cname{min-width:0;flex:1}.cname b{display:block;font-size:15.5px;line-height:1.25}.cname span{display:block;margin-top:2px}
+.citem .sact{grid-column:auto;flex:none}
+.crows{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 22px;margin-top:8px;border-top:1px solid var(--line)}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 6px;border-bottom:1px solid var(--line);font-size:14px}
+.crow.best{background:var(--tag);color:var(--tag-ink);border-radius:8px;border-bottom-color:transparent}
+.crow.odd{opacity:.5}
+.cst{min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600}
+.cst a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.ctag{font-style:normal;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;letter-spacing:.02em}
+.ctag.lo{background:var(--leaf);color:#fff}.ctag.sl{background:#fde68a;color:#7a4b00}.ctag.my{background:var(--pine);color:#fff}.ctag.od{background:var(--soft);color:var(--muted)}
+.cpr{display:flex;align-items:baseline;gap:7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cpr s{color:var(--muted);font-size:12.5px}.cpr strong{font-size:15px}.cpr small{color:var(--muted);font-size:12px;min-width:58px;text-align:right}
+.crow.best .cpr s,.crow.best .cpr small{color:inherit;opacity:.75}
 .scard{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px 12px;cursor:pointer;text-align:left}
 .scard:hover,.scard:focus-visible{border-color:var(--leaf);outline:none}
 .scard .simg .thumb{width:72px;height:72px}
@@ -520,7 +538,7 @@ body:not(.is-admin) .admin-only{display:none!important}
     <button data-v="fix">To fix</button>
     <button data-v="specials">My specials</button>
     <button data-v="changes">Price changes</button>
-    <button data-v="shop">Search items</button>
+    <button data-v="shop">Compare groceries</button>
     <button data-v="bulk">Excel check</button>
     <button data-v="hub">Settings</button>
   </div></nav>
@@ -725,13 +743,13 @@ body:not(.is-admin) .admin-only{display:none!important}
   <!-- SHOP -->
   <section id="shopView" class="hidden">
     <div class="shophero">
-      <h1>Search items</h1><p id="shopSub"></p>
+      <h1>Compare groceries</h1><p id="shopSub"></p>
       <form id="shopForm" class="shopsearch"><input id="shopQ" type="search" placeholder="Search an item, a brand or a barcode" aria-label="Search items" autocomplete="off"><button class="btn pri">Search</button></form>
       <div class="shopstores" id="shopStores" aria-label="Shop by store"></div>
     </div>
     <div id="shopDeals"></div>
     <div class="shopbar"><h2 id="shopTitle">All items</h2><button class="btn sm" data-go="cart">Open cart</button>
-      <div class="seg" id="shopSort"><button data-s="match" class="on">Best match</button><button data-s="cheap">Cheapest</button><button data-s="deal">Biggest gap</button></div>
+      <div class="seg" id="shopSort"><button data-s="match" class="on">Top items</button><button data-s="sale">On sale</button><button data-s="cheap">Cheapest</button><button data-s="deal">Biggest gap</button></div>
       <div class="seg" id="shopMin"><button data-m="1" class="on">Any store</button><button data-m="2">2+ stores</button><button data-m="4">4+ stores</button></div>
     </div>
     <div class="shopgrid" id="shopGrid"></div>
@@ -1391,7 +1409,7 @@ async function goShop(o) {
 }
 async function loadShop(more) {
   const seq = ++shopSeq;
-  $("shopTitle").textContent = shopS.sort === "deal" ? "Biggest price gaps" : shopS.q ? `Results for “${shopS.q}”` : shopS.store ? `Everything at ${storeBy(shopS.store)?.name || "this store"}` : "All items";
+  $("shopTitle").textContent = shopS.sort === "deal" ? "Biggest price gaps" : shopS.sort === "sale" && !shopS.q ? "On sale now" : shopS.q ? `Results for “${shopS.q}”` : shopS.store ? `Everything at ${storeBy(shopS.store)?.name || "this store"}` : "All items";
   if (!more) $("shopGrid").innerHTML = `<div class="dnote">Loading…</div>`;
   try {
     const r = await shopFetch(shopS, SHOP_PAGE + 1, more ? shopRows.length : 0);
@@ -1401,20 +1419,35 @@ async function loadShop(more) {
   } catch (e) { if (seq === shopSeq) $("shopGrid").innerHTML = `<div class="dnote">${esc(e.message)}</div>`; }
 }
 function addBtn(gid) { const q = cart.get(gid); return q ? `<div class="qty" data-qty="${esc(gid)}"><button data-d="-1" aria-label="One less">−</button><span>${q}</span><button data-d="1" aria-label="One more">+</button></div>` : `<button class="btn sm pri" data-add="${esc(gid)}">+ Add</button>`; }
-function shopCard(i) {
-  const st = Array.isArray(i.stores) ? i.stores : [], rest = st.slice(1, 4);
-  return `<article class="scard" data-gid="${esc(i.gid)}" tabindex="0">
-    ${i.n_stores >= 3 && i.pct >= 15 && i.pct <= 65 ? `<span class="sbadge">−${i.pct}%</span>` : ""}
-    <div class="simg">${thumb(i.image_url)}</div>
-    <div class="sbody"><b>${esc(i.name)}</b>${i.size ? `<span class="code">${esc(i.size)}</span>` : ""}
-      <div class="sprice"><strong>${money(i.low_price)}</strong><span class="swin">${stDot(i.low_store)}${stName(i.low_store)}${i.n_stores > 1 ? " · cheapest" : " only"}</span></div>
-      ${rest.length ? `<div class="sothers">${rest.map((x) => `<span>${stName(x.s)} ${money(x.p)}</span>`).join("")}${st.length > 4 ? `<span>+${st.length - 4} more</span>` : ""}</div>` : ""}
-    </div>
-    <div class="sact">${addBtn(i.gid)}</div></article>`;
+// price per ounce (or per count) so different stores are easy to compare
+function unitPrice(price, ...texts) {
+  for (const t of texts) { const g = gramsOf(t); if (g) return `${money(price / (g / 28.35))}/oz`; }
+  for (const t of texts) { const m = String(t || "").toLowerCase().match(/(\d+)\s*(ct|count|pk|pack|rolls?|sheets?)\b/); if (m && +m[1] > 1) return `${money(price / +m[1])}/ct`; }
+  return "";
+}
+// a price far from the others is probably a different pack (a whole case, or a single piece): shown grey and not ranked
+function rankStores(i) {
+  const st = (Array.isArray(i.stores) ? i.stores : []).map((x) => ({ ...x, p: +x.p }));
+  const v = st.map((x) => x.p).sort((a, b) => a - b), med = v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2) : 0;
+  st.forEach((x) => { x.odd = st.length >= 3 && med > 0 && (x.p > med * 2.2 || x.p < med * 0.45); });
+  const ok = st.filter((x) => !x.odd), low = ok.length ? Math.min(...ok.map((x) => x.p)) : null;
+  st.forEach((x) => { x.low = !x.odd && ok.length > 1 && x.p === low; });
+  return st.sort((a, b) => a.odd - b.odd || a.p - b.p);
+}
+function shopCard(i, n) {
+  const st = rankStores(i), byName = st.some((x) => x.k === "n");
+  return `<article class="citem" data-gid="${esc(i.gid)}" tabindex="0">
+    <div class="chead"><span class="cnum">${String(n + 1).padStart(2, "0")}</span>${thumb(i.image_url)}
+      <div class="cname"><b>${esc(i.name)}</b><span class="small muted">${esc([i.size, i.category, `${st.length} store${st.length === 1 ? "" : "s"}`, byName ? "some stores matched by name + size" : ""].filter(Boolean).join(" · "))}</span></div>
+      <div class="sact">${addBtn(i.gid)}</div></div>
+    <div class="crows">${st.map((x) => { const s = storeBy(x.s), u = safeUrl(x.u), sale = x.r != null && +x.r > x.p, up = unitPrice(x.p, x.z, i.size, x.n);
+      return `<div class="crow${x.low ? " best" : ""}${x.odd ? " odd" : ""}${s?.is_mine ? " mine" : ""}">
+        <span class="cst">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${stName(x.s)}</a>` : stName(x.s)}${s?.is_mine ? `<i class="ctag my">Mine</i>` : ""}${x.low ? `<i class="ctag lo">Lowest</i>` : ""}${sale ? `<i class="ctag sl">Sale</i>` : ""}${x.odd ? `<i class="ctag od" title="This price is far from the other stores, so it is probably a different pack size">Different pack?</i>` : ""}</span>
+        <span class="cpr">${sale ? `<s>${money(x.r)}</s>` : ""}<strong>${money(x.p)}</strong>${up ? `<small>${up}</small>` : ""}</span></div>`; }).join("")}</div></article>`;
 }
 function dealCard(i) { return `<button class="dcard" data-gid="${esc(i.gid)}"><span class="sbadge">−${i.pct}%</span>${thumb(i.image_url)}<b>${esc(i.name)}</b><strong>${money(i.low_price)}</strong><span class="swin">${stDot(i.low_store)}${stName(i.low_store)}</span></button>`; }
 function drawShop() {
-  $("shopGrid").innerHTML = shopRows.length ? shopRows.map(shopCard).join("") : `<div class="dnote">${shopS.q ? "Nothing found. Try fewer words, or a brand name." : "No price lists have been collected for this location yet. An admin can turn stores on under Who's cheaper."}</div>`;
+  $("shopGrid").innerHTML = shopRows.length ? shopRows.map((r, k) => shopCard(r, k)).join("") : `<div class="dnote">${shopS.q ? "Nothing found. Try fewer words, or a brand name." : "No price lists have been collected for this location yet. An admin can turn stores on under Who's cheaper."}</div>`;
   $("shopMoreBox").innerHTML = shopMore ? `<button class="btn" id="shopMoreBtn">Show more</button>` : "";
 }
 $("shopForm").onsubmit = (e) => { e.preventDefault(); shopS.q = $("shopQ").value.trim().slice(0, 80); if (shopS.sort === "deal") shopS.sort = "match"; $("shopDeals").innerHTML = ""; loadShop(false); };
@@ -1428,10 +1461,11 @@ async function shopClick(e) {
   const a = e.target.closest("[data-add]"), q = e.target.closest("[data-qty]");
   if (a) { e.stopPropagation(); return cartSet(a.dataset.add, 1); }
   if (q) { e.stopPropagation(); const d = e.target.closest("[data-d]"); if (d) cartSet(q.dataset.qty, (cart.get(q.dataset.qty) || 0) + +d.dataset.d); return; }
+  if (e.target.closest("a")) return;
   const c = e.target.closest("[data-gid]"); if (c) openItem(c.dataset.gid);
 }
 $("shopGrid").onclick = shopClick; $("shopDeals").onclick = shopClick;
-$("shopGrid").onkeydown = (e) => { if (e.key === "Enter" && e.target.matches(".scard")) openItem(e.target.dataset.gid); };
+$("shopGrid").onkeydown = (e) => { if (e.key === "Enter" && e.target.matches(".citem")) openItem(e.target.dataset.gid); };
 
 // one item, every store
 function openItem(gid) {
