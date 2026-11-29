@@ -171,6 +171,11 @@ h2{font-family:"Bricolage Grotesque";font-size:22px;letter-spacing:-.02em;margin
 .amt .c{font-size:22px;margin-top:5px;margin-left:1px}
 .amt.none{font-family:Figtree;font-size:17px;font-weight:600;color:var(--muted);letter-spacing:0;line-height:1.3;padding:10px 0}
 .cmp{font-size:13.5px;font-weight:700}
+.pkind{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 4px;font-size:13px}
+.pkind .sale{margin-left:0;font-size:12px;padding:2px 8px}
+.pkind .was{color:var(--muted);font-weight:600}
+.pkind .regtag{color:var(--muted);font-weight:700;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12px}
+.tagc.best .pkind .was,.tagc.best .pkind .regtag{color:inherit;border-color:currentColor;opacity:.8}
 .hi{color:var(--red)} .lo{color:var(--leaf)}
 .tagc.best .hi{color:#8a1d14} .tagc.best .lo{color:#0f5a36}
 .match{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;background:var(--soft);border-radius:10px;padding:7px}
@@ -1853,7 +1858,7 @@ function applyListPrices() {
     const newer = !p?.checked_at || new Date(t) > new Date(p.checked_at);
     if (l && (p?.price == null || newer || p.status !== "found")) {
       const sale = l.r != null && +l.p < +l.r;
-      prices[s.id] = { ...(p || {}), store_id: s.id, status: "found", price: +l.p, product_name: l.n, size: [l.z, sale ? `special, regular ${money(l.r)}` : ""].filter(Boolean).join(" · "), image_url: l.i || p?.image_url, product_url: l.u || p?.product_url,
+      prices[s.id] = { ...(p || {}), store_id: s.id, status: "found", price: +l.p, product_name: l.n, size: l.z || "", image_url: l.i || p?.image_url, product_url: l.u || p?.product_url,
         match: l.k === "barcode" ? "exact" : "possible", checked_at: t, last_attempt_at: t, message: null };
       continue;
     }
@@ -2332,6 +2337,15 @@ function note(p, has) {
   if (!p?.message || p.status === "found" || isBusy(p.store_id)) return "";
   return `<div class="note ${p.status === "error" ? "err" : ""}">${has ? "Last check didn't go through, so this is the previous price. " : ""}${esc(p.message)}</div>`;
 }
+// says whether the price shown is the store's regular price or a special, when it comes from the store's price list
+function priceKind(sid, p) {
+  const l = listPrices[sid], raw = prices[sid];
+  if (!l || !raw || p?.price == null || +raw.price !== +l.p) return "";
+  const k = +l.p > 0 ? +p.price / +l.p : 1; // a case of N is shown as N singles
+  return l.r != null && +l.p < +l.r
+    ? `<div class="pkind"><span class="sale">SPECIAL</span><span class="was">Regular <s>${money(+l.r * k)}</s></span></div>`
+    : `<div class="pkind"><span class="regtag">Regular price</span></div>`;
+}
 function tagCard({ s, p }, L, mine) {
   const loading = isBusy(s.id), best = L?.ids.includes(s.id) && L.n > 1, has = p?.price != null, f = ago(p?.checked_at), link = safeUrl(p?.product_url);
   return `<article class="tagc ${best ? "best" : ""} ${loading ? "busy" : ""} ${p?._fresh ? "fresh-in" : ""}" style="--c:${safeColor(s.color)}">
@@ -2340,6 +2354,7 @@ function tagCard({ s, p }, L, mine) {
     <div style="display:flex;align-items:flex-end;gap:10px;justify-content:space-between">
       <div class="amt ${has ? "" : "none"}">${has ? bigPrice(p.price) : loading ? "Checking the site…" : "No price yet"}</div>${has ? spark(s.id) : ""}
     </div>
+    ${has ? priceKind(s.id, p) : ""}
     ${has ? vsMine(mine, +p.price) : ""}
     ${has ? `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${flag(p)}${p.match === "possible" && safeUrl(p.product_url) ? `<button class="btn sm" data-ok="${esc(s.id)}">Yes, same item</button>` : ""}</div>` : ""}
     ${has && (p.product_name || p.image_url) ? `<div class="match">${thumb(p.image_url)}<div style="min-width:0"><p>${esc(p.product_name || "")}</p>${p.size ? `<span class="small muted">${esc(p.size)}</span>` : ""}</div></div>` : ""}
