@@ -556,6 +556,13 @@ h2{font-weight:700;letter-spacing:-.025em}
 .auth .art h1{font-weight:800;letter-spacing:-.05em}
 .auth .logo{color:#fff}
 .toast{border-radius:99px}
+/* colours are about my store: green when I'm the lowest, yellow when I'm higher; another store being lowest is marked quietly */
+.crow.best{background:var(--soft);color:var(--ink)}
+.crow.best .cpr s,.crow.best .cpr small{color:var(--muted);opacity:1}
+.crow.own.high{background:var(--tag);color:var(--tag-ink);border-radius:10px;box-shadow:none;border-bottom-color:transparent}
+.crow.own.high .cpr s,.crow.own.high .cpr small{color:inherit;opacity:.75}
+.crow.own.high .ctag.my{color:var(--tag-ink);box-shadow:inset 0 0 0 1px rgba(46,36,0,.4)}
+.ctag.hi{background:var(--ink);color:var(--tag)}
 /* my own store being the lowest shows green: good news, not a warning */
 .crow.best.own{background:var(--leaf);color:#fff;box-shadow:none}
 .crow.best.own .ctag.lo{background:#fff;color:var(--leaf)}
@@ -1480,7 +1487,7 @@ const storeBy = (id) => stores.find((s) => s.id === id);
 const stDot = (id) => `<i class="dotsm" style="background:${safeColor(storeBy(id)?.color)}"></i>`;
 const stName = (id) => esc(storeBy(id)?.name || "Store");
 async function shopFetch(o, limit, off) {
-  const { data, error } = await sb.rpc("pc_shop", { p_area: areaId, p_q: o.q || null, p_store: o.store || null, p_min: o.min || 1, p_sort: o.sort || "match", p_limit: limit, p_offset: off || 0 });
+  const { data, error } = await sb.rpc("pc_shop", { p_area: areaId, p_q: o.q || null, p_store: o.store || (o.sort === "deal" ? areaStores().find((x) => x.is_mine)?.id : null) || null, p_min: o.min || 1, p_sort: o.sort || "match", p_limit: limit, p_offset: off || 0 });
   if (error) throw new Error(error.message);
   (data || []).forEach((i) => itemCache.set(i.gid, i));
   return data || [];
@@ -1524,7 +1531,7 @@ function rankStores(i) {
   const v = st.map((x) => x.p).sort((a, b) => a - b), med = v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2) : 0;
   st.forEach((x) => { const ref = x.r != null && +x.r > x.p ? +x.r : x.p; x.odd = st.length >= 3 && med > 0 && (x.p > med * 2.2 || ref < med * 0.45); }); // a sale is judged by its regular price
   const ok = st.filter((x) => !x.odd), low = ok.length ? Math.min(...ok.map((x) => x.p)) : null;
-  st.forEach((x) => { x.low = !x.odd && ok.length > 1 && x.p === low; });
+  st.forEach((x) => { x.low = !x.odd && ok.length > 1 && x.p === low; x.high = !x.odd && low != null && x.p > low; });
   const own = (x) => (storeBy(x.s)?.is_mine ? 0 : 1); // at the same price my own store is listed first
   return st.sort((a, b) => a.odd - b.odd || a.p - b.p || own(a) - own(b));
 }
@@ -1535,8 +1542,8 @@ function shopCard(i, n) {
       <div class="cname"><b>${esc(i.name)}</b><span class="small muted">${esc([i.size, i.category, `${st.length} store${st.length === 1 ? "" : "s"}`, byName ? "some stores matched by name + size" : ""].filter(Boolean).join(" · "))}</span></div>
       <div class="sact">${addBtn(i.gid)}</div></div>
     <div class="crows">${st.map((x) => { const s = storeBy(x.s), u = safeUrl(x.u), sale = x.r != null && +x.r > x.p, up = x.odd ? "" : unitPrice(x.p, x.z, i.size, x.n);
-      return `<div class="crow${x.low ? " best" : ""}${x.odd ? " odd" : ""}${s?.is_mine ? " own" : ""}">
-        <span class="cst">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${stName(x.s)}</a>` : stName(x.s)}${s?.is_mine ? `<i class="ctag my">Mine</i>` : ""}${x.low ? `<i class="ctag lo">Lowest</i>` : ""}${sale ? `<i class="ctag sl">Sale</i>` : ""}${x.odd ? `<i class="ctag od" title="This price is far from the other stores, so it is probably a different pack size">Different pack?</i>` : ""}</span>
+      return `<div class="crow${x.low ? " best" : ""}${x.odd ? " odd" : ""}${s?.is_mine ? " own" : ""}${s?.is_mine && x.high ? " high" : ""}">
+        <span class="cst">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${stName(x.s)}</a>` : stName(x.s)}${s?.is_mine ? `<i class="ctag my">Mine</i>` : ""}${x.low ? `<i class="ctag lo">Lowest</i>` : ""}${s?.is_mine && x.high ? `<i class="ctag hi">Higher by ${money(x.p - Math.min(...st.filter((y) => !y.odd).map((y) => y.p)))}</i>` : ""}${sale ? `<i class="ctag sl">Sale</i>` : ""}${x.odd ? `<i class="ctag od" title="This price is far from the other stores, so it is probably a different pack size">Different pack?</i>` : ""}</span>
         <span class="cpr">${sale ? `<s>${money(x.r)}</s>` : ""}<strong>${money(x.p)}</strong>${up ? `<small>${up}</small>` : ""}</span></div>`; }).join("")}</div></article>`;
 }
 function dealCard(i) { return `<button class="dcard" data-gid="${esc(i.gid)}"><span class="sbadge">−${i.pct}%</span>${thumb(i.image_url)}<b>${esc(i.name)}</b><strong>${money(i.low_price)}</strong><span class="swin">${stDot(i.low_store)}${stName(i.low_store)}</span></button>`; }
@@ -1765,7 +1772,7 @@ function drawFix() {
   const nameOf = Object.fromEntries(dailySync.map((s) => [s.id, s.name]));
   document.querySelectorAll("#fixSeg button").forEach((b) => { b.classList.toggle("on", b.dataset.t === fixTab); b.textContent = `${FIX_TABS[b.dataset.t]} (${(fixN[b.dataset.t] || 0).toLocaleString()})`; });
   $("fixSub").textContent = fixTab === "todo"
-    ? `Items where another store is at least ${fixMin()}% cheaper than your price.${fixN.back ? ` ${fixN.back} came back after you fixed them because a store went even lower.` : ""} Tick Fixed when you've dealt with one.`
+    ? `Items where another store's regular price is at least ${fixMin()}% below your regular price. Specials are shown but not counted.${fixN.back ? ` ${fixN.back} came back after you fixed them because a store went even lower.` : ""} Tick Fixed when you've dealt with one.`
     : fixTab === "fixed" ? "Items you marked fixed. One comes back to the To fix list by itself if a store drops its price below what it was when you fixed it."
     : fixTab === "ignored" ? "Items you ignored. They stay out of To fix and Who's cheaper until you put them back."
     : "Items you deleted. Restore one within 30 days; after that it's gone for good and won't come back on any list.";
@@ -1775,8 +1782,8 @@ function drawFix() {
     const by = Object.fromEntries((Array.isArray(p.stores) ? p.stores : []).map((x) => [x.s, x]));
     return `<tr ${/^\d{6,14}$/.test(p.barcode || "") ? `data-bc="${esc(p.barcode)}"` : `style="cursor:default"`}><td><div class="it">${thumb(p.image_url)}<div style="min-width:0"><b>${esc(p.name)}</b><span class="code">${esc(p.barcode || p.size || "")}</span>${fixTab === "todo" && p.fixed_low != null ? `<span class="small muted" style="display:block">Back again: lowest was ${money(p.fixed_low)} when you fixed it</span>` : ""}</div></div></td>
       <td class="you">${money(p.my_price)}${onSale(p.my_price, p.my_reg) ? `<span class="sale">SALE</span><span class="reg">Reg ${money(p.my_reg)}</span>` : ""}</td>
-      ${cols.map((c) => { const x = by[c.id]; if (x && x.x > 1 && x.r != null && x.e != null && +x.r < +x.p) x.r = Math.round(+x.r * x.x * 100) / 100; return x ? `<td class="${+x.p === +p.low_price ? "low" : ""}" title="${esc(x.n || "")}${x.k === "name" ? " (matched by name)" : ""}${onSale(x.p, x.r) ? ` · on sale, regular ${money(x.r)}` : ""}">${money(x.p)}${x.k === "name" ? `<span class="approx">≈</span>` : ""}${onSale(x.p, x.r) ? `<span class="sale">SALE</span><span class="reg">Reg ${money(x.r)}</span>` : ""}${x.x > 1 ? `<div class="small muted">${x.x} × ${money(x.e)}</div>` : ""}</td>` : `<td class="na">—</td>`; }).join("")}
-      <td class="hi">${p.pct == null ? "—" : `${(+p.pct).toFixed(0)}%<div class="small muted">${money(p.diff)} less${lowSale(p, by) ? " · sale" : ""}</div>`}</td>
+      ${cols.map((c) => { const x = by[c.id]; if (x && x.x > 1 && x.r != null && x.e != null && +x.r < +x.p) x.r = Math.round(+x.r * x.x * 100) / 100; return x ? `<td class="${Math.max(+x.r || 0, +x.p) === +p.low_price ? "low" : ""}" title="${esc(x.n || "")}${x.k === "name" ? " (matched by name)" : ""}${onSale(x.p, x.r) ? ` · on sale, regular ${money(x.r)}` : ""}">${money(x.p)}${x.k === "name" ? `<span class="approx">≈</span>` : ""}${onSale(x.p, x.r) ? `<span class="sale">SALE</span><span class="reg">Reg ${money(x.r)}</span>` : ""}${x.x > 1 ? `<div class="small muted">${x.x} × ${money(x.e)}</div>` : ""}</td>` : `<td class="na">—</td>`; }).join("")}
+      <td class="hi">${p.pct == null ? "—" : `${(+p.pct).toFixed(0)}%<div class="small muted">${money(p.diff)} less</div>`}</td>
       <td>${fixActs(p)}</td></tr>`;
   }).join("")}</tbody></table>`;
   $("fixMoreBox").innerHTML = fixMore ? `<button class="btn" id="fixMoreBtn">Show 100 more</button>` : "";
