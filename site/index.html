@@ -1682,12 +1682,15 @@ async function loadChanges() {
     : await sb.rpc("pc_changes_list", { p_area: areaId, p_days: chS.days, p_dir: "both", p_mine: false, p_store: chS.store || null, p_min: 0, p_limit: 300 });
   if (error) { $("chGrid").innerHTML = `<div class="dnote">${esc(error.message)}</div>`; return; }
   chRows = data || [];
+  // pictures come in a second, small request so the list itself shows right away
+  const pics = {};
+  if (chRows.length) { const im = await sb.rpc("pc_change_images", { p_area: areaId, p_ids: chRows.map((r) => r.id) }); for (const x of im.data || []) pics[x.id] = x.image_url; }
   const down = chRows.filter((r) => +r.pct < 0).length;
   $("chSum").textContent = chRows.length ? `${chRows.length} changes: ${down} went down, ${chRows.length - down} went up.` : "";
   const anyWatch = areaStores().some((s) => s.watch);
   $("chGrid").innerHTML = chRows.length ? `<table class="grid"><thead><tr><th>Item</th><th>Store</th><th>Was</th><th>Now</th><th>Change</th><th>Your price</th><th>When</th></tr></thead><tbody>${chRows.map((r) => {
     const dn = +r.pct < 0, mine = r.my_price != null ? +r.my_price : null;
-    return `<tr ${/^\d{6,14}$/.test(r.my_barcode || "") ? `data-bc="${esc(r.my_barcode)}"` : `style="cursor:default"`}><td><div class="it"><div style="min-width:0"><b>${esc(r.name)}</b><span class="code">${esc(r.size || "")}</span></div></div></td>
+    return `<tr ${/^\d{6,14}$/.test(r.my_barcode || "") ? `data-bc="${esc(r.my_barcode)}"` : `style="cursor:default"`}><td><div class="it">${thumb(pics[r.id])}<div style="min-width:0"><b>${esc(r.name)}</b><span class="code">${esc(r.size || "")}</span></div></div></td>
       <td style="text-align:left">${stDot(r.store_id)}${stName(r.store_id)}</td><td class="you">${money(r.old_price)}</td><td><b>${money(r.new_price)}</b></td>
       <td class="${dn ? "lo" : "hi"}">${dn ? "▼" : "▲"} ${Math.abs(+r.pct).toFixed(0)}%<div class="small muted">${dn ? "-" : "+"}${money(Math.abs(+r.new_price - +r.old_price))}</div></td>
       <td>${mine == null ? "—" : `${money(mine)}${mine > +r.new_price ? `<div class="small hi">they're ${money(mine - +r.new_price)} under you</div>` : mine < +r.new_price ? `<div class="small lo">you're ${money(+r.new_price - mine)} under</div>` : `<div class="small muted">same</div>`}`}</td>
