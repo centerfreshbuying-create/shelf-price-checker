@@ -1525,7 +1525,8 @@ function rankStores(i) {
   st.forEach((x) => { const ref = x.r != null && +x.r > x.p ? +x.r : x.p; x.odd = st.length >= 3 && med > 0 && (x.p > med * 2.2 || ref < med * 0.45); }); // a sale is judged by its regular price
   const ok = st.filter((x) => !x.odd), low = ok.length ? Math.min(...ok.map((x) => x.p)) : null;
   st.forEach((x) => { x.low = !x.odd && ok.length > 1 && x.p === low; });
-  return st.sort((a, b) => a.odd - b.odd || a.p - b.p);
+  const own = (x) => (storeBy(x.s)?.is_mine ? 0 : 1); // at the same price my own store is listed first
+  return st.sort((a, b) => a.odd - b.odd || a.p - b.p || own(a) - own(b));
 }
 function shopCard(i, n) {
   const st = rankStores(i), byName = st.some((x) => x.k === "n");
